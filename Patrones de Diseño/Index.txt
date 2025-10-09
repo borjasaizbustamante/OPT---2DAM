@@ -1,0 +1,8 @@
+
+
+INDEX
+-----
+
+UD01 - Todo empezó con un pato 		-- Strategy Pattern		-- Patrón flexible para gestionar comportamientos 
+UD02 - Un solo pato					-- Singleton Pattern 	-- Una única instancia de una clase para todo el programa
+UD03 - Excepciones Excepcionales	-- Result Pattern	 	-- Omisión de Excepciones cuando no interesa
