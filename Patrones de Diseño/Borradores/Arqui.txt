@@ -1,4 +1,0 @@
-
-
-“Para desacoplar Vista y Controlador usamos listeners, callbacks o patrones como MVVM.
-Para desacoplar Controlador y Modelo usamos Service Layer o capas de negocio.”
