@@ -1,0 +1,31 @@
+DONE
+---- 
+
+UD 1 - Conceptos Básicos, MVC
+	T01 - Conceptos POO
+	T02 - Principios SOLID
+	T03 - MVC
+
+	T05 - Introducción Patrones
+
+UD 2 - Patrones creacionales
+	T01 - Patrones Creacionales - Singleton
+	T02 - Patrones Creacionales - Factory y Factory Method
+	T03 - Patrones Creacionales - Builder
+	
+UD 3 - Patrones estructurales
+
+UD 4 - Patrones de comportamiento
+
+	T02 - Patrones de Comportamiento - Strategy
+
+UD 5 – Técnicas de Programación
+	T01 - Técnicas de Programación - Early Return
+	T02 - Técnicas de Programación - Operation Result
+	T03 - Técnicas de Programación - Fail Fast
+	T04 - Técnicas de Programación - NullObject
+
+UD 6 – Arquitectura en Frameworks Reales
+	T01 -Arquitectura en Frameworks reales - Android Studio
+	T02 -Arquitectura en Frameworks reales - Spring
+	T03 -Arquitectura en Frameworks reales - Hibernate
