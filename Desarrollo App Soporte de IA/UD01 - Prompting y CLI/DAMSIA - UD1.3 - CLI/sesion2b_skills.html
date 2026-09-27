@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sesión 2B · Agent Skills</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EE;
+    --surface: #EDEAE2;
+    --surface2: #E2DED5;
+    --surface3: #D8D4CA;
+    --ink: #1A1916;
+    --ink2: #4A4843;
+    --ink3: #8A8780;
+    --accent: #1A5A8A;
+    --accent-dim: rgba(26,90,138,0.08);
+    --accent-border: rgba(26,90,138,0.22);
+    --pink: #1A7060;
+    --pink-dim: rgba(26,112,96,0.08);
+    --pink-border: rgba(26,112,96,0.22);
+    --gold: #7A5818;
+    --gold-dim: rgba(122,88,24,0.08);
+    --gold-border: rgba(122,88,24,0.22);
+    --green: #2A7A50;
+    --green-dim: rgba(42,122,80,0.08);
+    --green-border: rgba(42,122,80,0.20);
+    --red: #8A3020;
+    --red-dim: rgba(138,48,32,0.08);
+    --red-border: rgba(138,48,32,0.20);
+    --border: rgba(26,25,22,0.12);
+    --border2: rgba(26,25,22,0.06);
+    --mono: 'DM Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 4px;
+    --radius-lg: 10px;
+    --shadow: 0 2px 8px rgba(26,25,22,0.08);
+    --code-bg: #1A1916;
+    --code-fg: #E8E4DC;
+  }
+
+  [data-theme="dark"] {
+    --bg: #17161A;
+    --surface: #211F26;
+    --surface2: #2A2830;
+    --surface3: #323040;
+    --ink: #E8E4DC;
+    --ink2: #A8A49C;
+    --ink3: #6A6760;
+    --accent: #2E6E9E;
+    --accent-dim: rgba(46,110,158,0.15);
+    --accent-border: rgba(46,110,158,0.3);
+    --pink: #2A8A78;
+    --pink-dim: rgba(42,138,120,0.12);
+    --pink-border: rgba(42,138,120,0.3);
+    --gold: #C89840;
+    --gold-dim: rgba(200,152,64,0.12);
+    --gold-border: rgba(200,152,64,0.3);
+    --green: #3DBF82;
+    --green-dim: rgba(61,191,130,0.12);
+    --green-border: rgba(61,191,130,0.3);
+    --red: #E85A4A;
+    --red-dim: rgba(232,90,74,0.10);
+    --red-border: rgba(232,90,74,0.3);
+    --border: rgba(232,228,220,0.08);
+    --border2: rgba(232,228,220,0.04);
+    --shadow: 0 2px 8px rgba(0,0,0,0.30);
+    --code-bg: #0E0D0B;
+    --code-fg: #E8E4DC;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.7; overflow-x: hidden; transition: background 0.3s ease, color 0.3s ease; }
+
+  #progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); width: 0%; z-index: 1000; transition: width 0.3s ease; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(247,244,238,0.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem; height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.3s ease;
+  }
+  [data-theme="dark"] nav { background: rgba(23,22,26,0.92); }
+  .nav-brand { font-family: var(--mono); font-size: 12px; color: var(--ink3); letter-spacing: 0.08em; text-transform: uppercase; }
+  .nav-brand span { color: var(--accent); margin-left: 6px; }
+  .nav-steps { display: flex; gap: 6px; align-items: center; }
+  .nav-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink3); cursor: pointer; transition: all 0.2s; }
+  .nav-dot.active { background: var(--accent); border-color: var(--accent); transform: scale(1.25); }
+  .nav-dot.visited { background: var(--ink3); border-color: var(--ink3); }
+
+  section { min-height: 100vh; padding: 100px 2rem 80px; max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  .hero-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px; }
+  .hero-label::before { content: ''; display: block; width: 24px; height: 1px; background: var(--accent); }
+
+  h1 { font-family: var(--serif); font-size: clamp(2.8rem, 6vw, 4.2rem); line-height: 1.1; color: var(--ink); margin-bottom: 1.5rem; }
+  h1 em { font-style: italic; color: var(--accent); }
+  h2 { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin-bottom: 1.25rem; color: var(--ink); }
+  h2 em { font-style: italic; color: var(--accent); }
+
+  .hero-intro { font-size: 1.1rem; color: var(--ink2); max-width: 620px; line-height: 1.8; margin-bottom: 2.5rem; }
+  .hero-meta { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink3); }
+  .meta-value { font-size: 15px; font-weight: 500; color: var(--ink); }
+
+  .section-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 8px; }
+  .step-number { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: white; font-size: 10px; font-family: var(--mono); font-weight: 500; flex-shrink: 0; }
+  .section-intro { font-size: 1.05rem; color: var(--ink2); max-width: 640px; margin-bottom: 2.5rem; line-height: 1.8; }
+  .section-sep { border: none; border-top: 1px solid var(--border2); }
+
+  /* FILE TREE */
+  .file-tree {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 2;
+    margin: 1.5rem 0;
+  }
+  .ft-dir { color: var(--accent); }
+  .ft-file { color: #A8A49C; }
+  .ft-new { color: var(--pink); }
+  .ft-comment { color: #6A6760; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin: 1.5rem 0;
+  }
+  .code-header {
+    background: var(--surface);
+    padding: 8px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-filename { font-family: var(--mono); font-size: 11px; color: var(--pink); letter-spacing: 0.06em; }
+  .code-lang { font-family: var(--mono); font-size: 10px; color: var(--ink3); text-transform: uppercase; letter-spacing: 0.08em; }
+  .code-body { padding: 1.25rem 1.5rem; font-family: var(--mono); font-size: 13px; line-height: 1.9; color: var(--code-fg); }
+
+  .sy-comment { color: #6A6760; font-style: italic; }
+  .sy-key { color: var(--pink); }
+  .sy-val { color: var(--gold); }
+  .sy-str { color: var(--green); }
+  .sy-head { color: var(--accent); font-weight: 500; }
+  .sy-sub { color: var(--pink); }
+  .sy-bullet { color: #A8A49C; }
+  .sy-new { color: var(--green); }
+  .sy-sep { color: #6A6760; }
+
+  /* TERMINAL */
+  .terminal { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin: 1.5rem 0; font-family: var(--mono); font-size: 13px; }
+  .terminal-header { background: var(--surface); padding: 8px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+  .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .terminal-title { font-family: var(--mono); font-size: 11px; color: var(--ink3); margin-left: 6px; letter-spacing: 0.06em; }
+  .terminal-body { padding: 1.25rem 1.5rem; line-height: 2; color: var(--code-fg); }
+  .term-prompt { color: var(--accent); }
+  .term-cmd { color: var(--code-fg); }
+  .term-out { color: #9BA4B8; }
+  .term-green { color: var(--green); }
+  .term-amber { color: var(--gold); }
+  .term-pink { color: var(--pink); }
+  .term-blank { display: block; height: 0.5rem; }
+
+  /* CONCEPT GRID */
+  .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 1.5rem 0; }
+  .concept-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; position: relative; overflow: hidden; transition: transform 0.2s; }
+  .concept-card:hover { transform: translateY(-2px); }
+  .concept-card-accent { position: absolute; top: 0; left: 0; width: 3px; height: 100%; }
+  .concept-card h3 { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; margin-left: 10px; }
+  .concept-card p { font-size: 13px; color: var(--ink2); line-height: 1.6; margin-left: 10px; }
+
+  /* INFO / TAKEAWAY / WARN */
+  .takeaway-box { background: var(--accent-dim); border: 1px solid var(--accent-border); border-left: 3px solid var(--accent); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; padding: 1.25rem 1.5rem; margin: 2rem 0; font-size: 15px; color: var(--ink); line-height: 1.75; }
+  .takeaway-box strong { color: var(--accent); }
+  .info-box { background: var(--pink-dim); border: 1px solid var(--pink-border); border-left: 3px solid var(--pink); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; padding: 1.25rem 1.5rem; margin: 1.5rem 0; font-size: 14px; color: var(--ink); line-height: 1.75; }
+  .info-box strong { color: var(--pink); }
+  .gold-box { background: var(--gold-dim); border: 1px solid var(--gold-border); border-left: 3px solid var(--gold); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; padding: 1.25rem 1.5rem; margin: 1.5rem 0; font-size: 14px; color: var(--ink); line-height: 1.75; }
+  .gold-box strong { color: var(--gold); }
+
+  /* COMPARE */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 1.5rem 0; }
+  .compare-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; }
+  .compare-card h4 { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink3); margin-bottom: 1rem; }
+
+  /* SKILL ANATOMY */
+  .skill-anatomy { border: 1px solid var(--accent-border); border-radius: var(--radius-lg); overflow: hidden; margin: 1.5rem 0; }
+  .skill-anatomy-header { background: var(--accent-dim); padding: 10px 16px; font-family: var(--mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid var(--accent-border); }
+  .skill-anatomy-row { display: grid; grid-template-columns: 140px 1fr; border-bottom: 1px solid var(--border2); }
+  .skill-anatomy-row:last-child { border-bottom: none; }
+  .skill-anatomy-label { background: var(--surface); padding: 12px 14px; font-family: var(--mono); font-size: 11px; color: var(--ink3); display: flex; align-items: center; border-right: 1px solid var(--border2); }
+  .skill-anatomy-content { padding: 12px 14px; font-size: 13px; color: var(--ink2); line-height: 1.6; }
+
+  /* LOCATIONS TABLE */
+  .locations-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 13px; }
+  .locations-table th { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink3); padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  .locations-table td { padding: 10px 12px; color: var(--ink2); border-bottom: 1px solid var(--border2); vertical-align: top; }
+  .locations-table td:first-child { font-family: var(--mono); font-size: 12px; color: var(--pink); }
+  .locations-table td strong { color: var(--ink); font-weight: 500; display: block; margin-bottom: 2px; }
+
+  /* FLOW */
+  .flow { display: flex; flex-direction: column; gap: 0; margin: 1.5rem 0; }
+  .flow-step { display: flex; gap: 16px; align-items: flex-start; padding-bottom: 20px; }
+  .flow-step:last-child { padding-bottom: 0; }
+  .flow-left { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 28px; }
+  .flow-num { width: 28px; height: 28px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--accent-border); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 11px; color: var(--accent); flex-shrink: 0; }
+  .flow-line { width: 1px; flex: 1; min-height: 20px; background: var(--border); margin-top: 4px; }
+  .flow-content { flex: 1; padding-top: 4px; }
+  .flow-content strong { display: block; font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+  .flow-content p { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+
+  /* COLLAPSIBLE */
+  .collapsible { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin: 1rem 0; }
+  .collapsible-header { background: var(--surface); padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: background 0.2s; user-select: none; }
+  .collapsible-header:hover { background: var(--surface2); }
+  .collapsible-title { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .collapsible-badge { padding: 2px 10px; border-radius: 20px; font-size: 10px; letter-spacing: 0.06em; }
+  .collapsible-arrow { font-size: 12px; color: var(--ink3); transition: transform 0.3s; }
+  .collapsible.open .collapsible-arrow { transform: rotate(180deg); }
+  .collapsible-body { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; background: var(--code-bg); }
+  .collapsible.open .collapsible-body { max-height: 3000px; }
+  .collapsible-inner { padding: 1.25rem 1.5rem; font-family: var(--mono); font-size: 13px; color: var(--code-fg); line-height: 1.9; white-space: pre-wrap; }
+
+  .cursor { display: inline-block; width: 8px; height: 14px; background: var(--accent); vertical-align: text-bottom; animation: blink 1s step-end infinite; margin-left: 2px; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .divider { width: 40px; height: 1px; background: var(--accent); margin: 2rem 0; }
+
+  #scroll-top { position: fixed; bottom: 2rem; right: 2rem; width: 40px; height: 40px; background: var(--surface2); border: 1px solid var(--border); color: var(--ink2); border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; opacity: 0; transform: translateY(12px); transition: opacity 0.3s, transform 0.3s; z-index: 99; }
+  #scroll-top.visible { opacity: 1; transform: translateY(0); }
+
+  .final-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 2rem 0; }
+  .final-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; }
+  .final-card .num { font-family: var(--serif); font-size: 2rem; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+  .final-card p { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+
+  /* DARK MODE SWITCH */
+  .theme-switch { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .theme-switch-track { position: relative; width: 36px; height: 20px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: background 0.3s ease; }
+  .theme-switch-track:hover { border-color: var(--ink3); }
+  .theme-switch-thumb { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink3); transition: transform 0.3s ease, background 0.3s ease; }
+  [data-theme="dark"] .theme-switch-thumb { transform: translateX(16px); background: var(--accent); }
+  .theme-switch-icon { font-size: 13px; line-height: 1; user-select: none; }
+
+  @media (max-width: 600px) {
+    section { padding: 90px 1.25rem 60px; }
+    .compare-grid, .final-grid { grid-template-columns: 1fr; }
+    .skill-anatomy-row { grid-template-columns: 1fr; }
+    h1 { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav>
+  <span class="nav-brand">Sesión 2<span>· Skills</span></span>
+  <div class="nav-steps">
+    <div class="nav-dot active" data-section="0"></div>
+    <div class="nav-dot" data-section="1"></div>
+    <div class="nav-dot" data-section="2"></div>
+    <div class="nav-dot" data-section="3"></div>
+    <div class="nav-dot" data-section="4"></div>
+    <div class="nav-dot" data-section="5"></div>
+  </div>
+  <div class="theme-switch" title="Cambiar tema" onclick="toggleTheme()">
+    <span class="theme-switch-icon">☀️</span>
+    <div class="theme-switch-track"><div class="theme-switch-thumb"></div></div>
+    <span class="theme-switch-icon">🌙</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="s0">
+  <div class="reveal"><div class="hero-label">Sesión 2 · Avanzado</div></div>
+  <div class="reveal reveal-delay-1"><h1>El agente que<br><em>recuerda</em> siempre</h1></div>
+  <div class="reveal reveal-delay-2">
+    <p class="hero-intro">Hasta ahora le dabais los requisitos en cada sesión. Una skill es el conjunto de instrucciones permanentes que el agente activa cuando las necesita — sin que vosotros se lo pidáis, sin gastar contexto hasta ese momento.</p>
+  </div>
+  <div class="reveal reveal-delay-3">
+    <div class="hero-meta">
+      <div class="meta-item"><span class="meta-label">Estándar</span><span class="meta-value">Agent Skills (open)</span></div>
+      <div class="meta-item"><span class="meta-label">Compatible con</span><span class="meta-value">Gemini CLI · Claude Code · Cursor</span></div>
+      <div class="meta-item"><span class="meta-label">Prerrequisito</span><span class="meta-value">Sesión 2 completada</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- SECCIÓN 1: QUÉ ES -->
+<section id="s1">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">1</span> Concepto</div>
+    <h2>GEMINI.md vs <em>skill</em>:<br>cuándo usar cada uno</h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">Antes de crear una skill conviene entender por qué existe. Hay dos formas de dar contexto permanente a un agente. La diferencia no es cosmética.</p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4>GEMINI.md · contexto siempre activo</h4>
+        <p style="font-size:13px;color:var(--ink2);line-height:1.7;">Se carga al arrancar la sesión y permanece en el contexto todo el tiempo. Ideal para información que el agente necesita en cualquier tarea: nombre del proyecto, convenciones de commits, idioma de los comentarios.</p>
+        <p style="font-size:13px;color:var(--ink3);margin-top:8px;line-height:1.6;">Problema: si metes demasiado, el contexto se infla y la calidad baja.</p>
+      </div>
+      <div class="compare-card" style="border-color:var(--accent-border);">
+        <h4 style="color:var(--accent);">Skill · expertise bajo demanda</h4>
+        <p style="font-size:13px;color:var(--ink2);line-height:1.7;">Solo se carga cuando el agente detecta que la necesita. Instrucciones detalladas, recursos adicionales, scripts. No gasta contexto si la tarea no la requiere.</p>
+        <p style="font-size:13px;color:var(--green);margin-top:8px;line-height:1.6;">Ideal para: arquitecturas específicas, flujos de generación de documentos, auditorías, patrones de código.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="takeaway-box">
+      <strong>La regla:</strong> si el agente lo necesita en el 100% de las tareas, va en GEMINI.md. Si lo necesita solo en un tipo de tarea concreto, es una skill.
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-4">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">El formato es un estándar abierto. La misma skill funciona en todos estos agentes sin modificar nada:</p>
+    <div class="concept-grid">
+      <div class="concept-card"><div class="concept-card-accent" style="background:var(--accent);"></div><h3 style="color:var(--accent);">Gemini CLI</h3><p>.gemini/skills/ o .agents/skills/</p></div>
+      <div class="concept-card"><div class="concept-card-accent" style="background:#C97A3A;"></div><h3 style="color:#C97A3A;">Claude Code</h3><p>.claude/skills/ — el formato fue propuesto originalmente por Anthropic</p></div>
+      <div class="concept-card"><div class="concept-card-accent" style="background:var(--ink2);"></div><h3 style="color:var(--ink2);">Cursor / Copilot</h3><p>Compatible con el mismo esquema SKILL.md</p></div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- SECCIÓN 2: ANATOMÍA -->
+<section id="s2">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">2</span> Anatomía</div>
+    <h2>Qué tiene dentro<br>una <em>skill</em></h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">Una skill es una carpeta. Lo único obligatorio es el SKILL.md. El resto es opcional pero recomendable para skills complejas.</p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="file-tree">
+      <span style="display:block;"><span class="ft-dir">.gemini/skills/</span></span>
+      <span style="display:block;">└── <span class="ft-dir">mvc-capas/</span>  <span class="ft-comment">← nombre de la skill</span></span>
+      <span style="display:block;">    ├── <span class="ft-new">SKILL.md</span>        <span class="ft-comment">← obligatorio: instrucciones + metadata</span></span>
+      <span style="display:block;">    ├── <span class="ft-file">references/</span>    <span class="ft-comment">← documentos que el agente puede consultar</span></span>
+      <span style="display:block;">    │   └── <span class="ft-file">architecture.md</span></span>
+      <span style="display:block;">    ├── <span class="ft-file">scripts/</span>        <span class="ft-comment">← scripts que el agente puede ejecutar</span></span>
+      <span style="display:block;">    └── <span class="ft-file">assets/</span>         <span class="ft-comment">← recursos adicionales (plantillas, ejemplos)</span></span>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="skill-anatomy">
+      <div class="skill-anatomy-header">Partes del SKILL.md</div>
+      <div class="skill-anatomy-row">
+        <div class="skill-anatomy-label">Frontmatter YAML</div>
+        <div class="skill-anatomy-content">Bloque entre <code style="font-family:var(--mono);font-size:12px;color:var(--pink);">---</code> al inicio. Campos obligatorios: <strong style="color:var(--ink);">name</strong> (identificador único) y <strong style="color:var(--ink);">description</strong> (cuándo debe activarse — es lo que el agente lee para decidir si la skill aplica).</div>
+      </div>
+      <div class="skill-anatomy-row">
+        <div class="skill-anatomy-label">Cuerpo Markdown</div>
+        <div class="skill-anatomy-content">Las instrucciones completas. Rol del agente, reglas, restricciones, ejemplos. Solo se carga cuando la skill se activa. Puede ser tan largo como necesite.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-4">
+    <div class="gold-box">
+      <strong>La description es crítica.</strong> El agente la lee al arrancar para decidir si activa la skill. Si es vaga, la skill no se activa cuando debería — o se activa cuando no toca. Debe decir exactamente en qué situación aplicarla: "Use when the user asks to create an Android project" es mejor que "Android development expertise".
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-4">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Dónde colocar la skill según su alcance:</p>
+    <table class="locations-table">
+      <thead>
+        <tr><th>Ruta</th><th>Alcance</th><th>Cuándo usarla</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>.gemini/skills/</td>
+          <td><strong>Solo este proyecto</strong>Comprometida en git, compartida con el equipo</td>
+          <td>Skills específicas de un proyecto concreto</td>
+        </tr>
+        <tr>
+          <td>~/.gemini/skills/</td>
+          <td><strong>Todos tus proyectos</strong>Solo en tu máquina</td>
+          <td>Skills personales que usáis siempre: vuestra arquitectura favorita, vuestras convenciones</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- SECCIÓN 3: CREANDO LA SKILL -->
+<section id="s3">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">3</span> Manos a la obra</div>
+    <h2>Creando la skill<br><em>mvc-capas</em></h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">Vamos a crear una skill de arquitectura MVC en capas que se active automáticamente cuando el agente trabaje en un proyecto con ese patrón. Así no tenéis que repetir las instrucciones de ARQUITECTURA.md en cada sesión. El mismo proceso funciona para cualquier patrón o tecnología que uséis.</p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="term-dot" style="background:#E85A4A;"></div>
+        <div class="term-dot" style="background:#E8C44A;"></div>
+        <div class="term-dot" style="background:#3DBF82;"></div>
+        <span class="terminal-title">powershell · crear estructura de la skill</span>
+      </div>
+      <div class="terminal-body">
+        <span class="term-blank"></span>
+        <span style="display:block;"><span class="term-prompt">PS C:\proyectos\MiProyecto&gt;</span> <span class="term-cmd">mkdir .gemini\skills\mvc-capas</span></span>
+        <span class="term-blank"></span>
+        <span style="display:block;"><span class="term-prompt">PS C:\proyectos\MiProyecto&gt;</span> <span class="term-cmd">mkdir .gemini\skills\mvc-capas\references</span></span>
+        <span class="term-blank"></span>
+        <span style="display:block;"><span class="term-green">Estructura creada. Ahora creamos el SKILL.md</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="collapsible" id="col-skill">
+      <div class="collapsible-header" onclick="toggleCollapsible('col-skill')">
+        <div class="collapsible-title">
+          <span style="color:var(--pink);">★</span>
+          <span style="color:var(--ink);">SKILL.md</span>
+          <span class="collapsible-badge" style="background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-border);">mvc-capas</span>
+        </div>
+        <span class="collapsible-arrow">▼</span>
+      </div>
+      <div class="collapsible-body">
+        <div class="collapsible-inner"><span class="sy-sep">---</span>
+<span class="sy-key">name:</span> <span class="sy-val">mvc-capas</span>
+<span class="sy-key">description:</span> <span class="sy-val">Expertise in layered MVC architecture with strict separation</span>
+<span class="sy-val">  of controller, service and repository layers. Use when the user</span>
+<span class="sy-val">  asks to create, modify or review a project that follows this</span>
+<span class="sy-val">  pattern, or mentions controllers, services or repositories.</span>
+<span class="sy-sep">---</span>
+
+<span class="sy-head"># MVC en capas — Instrucciones de arquitectura</span>
+
+<span class="sy-sub">## Rol</span>
+Eres un arquitecto de software. Aplicas separación estricta de capas.
+Ninguna lógica de negocio vive en la capa de presentación.
+
+<span class="sy-sub">## Capas y responsabilidades</span>
+<span class="sy-bullet">- **Modelo**: entidades de dominio, sin lógica de persistencia</span>
+<span class="sy-bullet">- **Repositorio**: acceso a datos, sin lógica de negocio</span>
+<span class="sy-bullet">- **Servicio**: lógica de negocio, validaciones, reglas — llama a repositorios</span>
+<span class="sy-bullet">- **Controlador**: recibe input, llama al servicio, devuelve respuesta</span>
+
+<span class="sy-sub">## Reglas que nunca se rompen</span>
+<span class="sy-bullet">- Los controladores no acceden a repositorios directamente</span>
+<span class="sy-bullet">- Los repositorios no contienen lógica de negocio</span>
+<span class="sy-bullet">- Las entidades de dominio no conocen la capa de persistencia</span>
+<span class="sy-bullet">- Errores de validación como excepciones tipadas, no como códigos</span>
+
+<span class="sy-sub">## Nombrado de clases</span>
+<span class="sy-bullet">- Entidades: nombre de la entidad (Tarea, Usuario)</span>
+<span class="sy-bullet">- Repositorios: sufijo Repository (TareaRepository)</span>
+<span class="sy-bullet">- Servicios: sufijo Service (TareaService)</span>
+<span class="sy-bullet">- Controladores: sufijo Controller (TareaController)</span>
+
+<span class="sy-sub">## Al generar código</span>
+<span class="sy-bullet">- Añade comentarios en español explicando decisiones de arquitectura</span>
+<span class="sy-bullet">- Si algo del requisito es ambiguo, pregunta antes de implementar</span>
+<span class="sy-bullet">- Informa siempre de las dependencias añadidas al gestor de paquetes</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-4">
+    <div class="info-box">
+      <strong>Tip:</strong> la description está en inglés deliberadamente. El agente hace el matching de activación en inglés internamente. El cuerpo de la skill puede estar en el idioma que queráis — el agente lo procesa igual.
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- SECCIÓN 4: ACTIVACIÓN -->
+<section id="s4">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">4</span> Activación</div>
+    <h2>Cómo el agente<br><em>descubre</em> y usa la skill</h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">No hace falta mencionar la skill en el prompt. El agente la detecta solo. Este es el flujo completo desde que arrancáis Gemini CLI hasta que la skill está activa.</p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <strong>Discovery al arrancar</strong>
+          <p>Gemini CLI escanea .gemini/skills/ e inyecta en el sistema solo el name y description de cada skill. Sin cargar el cuerpo completo — mínimo coste de contexto.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <strong>Matching con la tarea</strong>
+          <p>Cuando escribís el prompt ("desarrolla la app MiProyecto..."), el agente compara la tarea con las descriptions disponibles. Detecta que encaja con mvc-capas.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+        <div class="flow-content">
+          <strong>Confirmación de uso</strong>
+          <p>El agente os muestra un prompt de confirmación antes de activar la skill: nombre, propósito y carpeta a la que tendrá acceso. Vosotros aprobáis.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-left"><div class="flow-num">4</div></div>
+        <div class="flow-content">
+          <strong>Skill activa — cuerpo cargado</strong>
+          <p>Solo ahora se carga el SKILL.md completo en el contexto. El agente trabaja con las instrucciones de arquitectura activas durante toda la sesión.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+	<div class="reveal reveal-delay-3" style="margin-top:1.5rem;">
+	  <div style="background:var(--red-dim);border:1px solid var(--red-border);border-left:3px solid var(--red);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:1.25rem 1.5rem;font-size:14px;color:var(--ink);line-height:1.75;">
+		<strong style="color:var(--red);">Aviso: la activación automática no es fiable de serie.</strong> Sin optimización de la <code>description</code>, el agente activa la skill correcta en torno al 20% de los casos. Con una description específica — verbos de acción, palabras clave concretas, condiciones exactas de uso — puede llegar al 90%. Si la skill no se activa sola, forzadla con <code>/skills list</code> y seleccionándola, o mencionad su nombre explícitamente en el prompt.
+  </div>
+</div>
+  <div class="reveal reveal-delay-3">
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="term-dot" style="background:#E85A4A;"></div>
+        <div class="term-dot" style="background:#E8C44A;"></div>
+        <div class="term-dot" style="background:#3DBF82;"></div>
+        <span class="terminal-title">gemini · activación de skill</span>
+      </div>
+      <div class="terminal-body">
+        <span style="display:block;"><span class="term-prompt">&gt;</span> <span class="term-cmd">Lee los archivos REQUISITOS.md, ARQUITECTURA.md y DISEÑO.md...</span></span>
+        <span class="term-blank"></span>
+        <span style="display:block;"><span class="term-amber">Skill detectada: mvc-capas</span></span>
+        <span style="display:block;"><span class="term-out">Propósito: Layered MVC architecture expertise</span></span>
+        <span style="display:block;"><span class="term-out">Directorio: .gemini/skills/mvc-capas/</span></span>
+        <span class="term-blank"></span>
+        <span style="display:block;"><span class="term-amber">¿Activar esta skill? [S/n]</span> <span class="term-cmd">S</span></span>
+        <span class="term-blank"></span>
+        <span style="display:block;"><span class="term-green">✓ Skill mvc-capas activada</span></span>
+        <span style="display:block;"><span class="term-green">✓ Instrucciones de arquitectura cargadas</span></span>
+        <span class="term-blank"></span>
+        <span style="display:block;"><span class="term-amber">→ Leyendo REQUISITOS.md...</span></span>
+        <span style="display:block;"><span class="term-amber">→ Creando estructura de paquetes según MVC en capas...</span><span class="cursor"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-4">
+    <div class="takeaway-box">
+      <strong>Lo que ha cambiado respecto a la sesión anterior:</strong> ARQUITECTURA.md ya no hace falta. La skill lo reemplaza — y lo mejora, porque se activa en cualquier proyecto futuro que use el mismo patrón, sin que tengáis que copiar el archivo.
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- SECCIÓN 5: TAMBIÉN CON EL PROPIO AGENTE -->
+<section id="s5">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">5</span> Bonus</div>
+    <h2>Pedirle al agente<br>que cree la <em>skill</em></h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">Gemini CLI incluye una skill llamada skill-creator. Podéis pedirle al propio agente que genere una skill nueva a partir de una descripción en lenguaje natural. Meta-prompting aplicado a skills.</p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="term-dot" style="background:#E85A4A;"></div>
+        <div class="term-dot" style="background:#E8C44A;"></div>
+        <div class="term-dot" style="background:#3DBF82;"></div>
+        <span class="terminal-title">gemini · generar skill automáticamente</span>
+      </div>
+      <div class="terminal-body">
+        <span style="display:block;"><span class="term-prompt">&gt;</span> <span class="term-cmd">Crea una skill llamada mvc-capas con las instrucciones</span></span>
+        <span style="display:block;"><span class="term-cmd">  de arquitectura que usamos en nuestros proyectos:</span></span>
+        <span style="display:block;"><span class="term-cmd">  separación estricta en controlador, servicio y repositorio,</span></span>
+        <span style="display:block;"><span class="term-cmd">  sin frameworks de inyección, errores como excepciones tipadas.</span></span>
+        <span style="display:block;"><span class="term-cmd">  Que se active automáticamente en proyectos con ese patrón.</span></span>
+        <span class="term-blank"></span>
+        <span style="display:block;"><span class="term-green">✓ Skill skill-creator activada</span></span>
+        <span style="display:block;"><span class="term-amber">→ Generando .gemini/skills/mvc-capas/SKILL.md...</span></span>
+        <span style="display:block;"><span class="term-amber">→ Generando referencias/...</span></span>
+        <span style="display:block;"><span class="term-green">✓ Skill mvc-capas creada y lista</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="info-box">
+      <strong>Cuándo tiene sentido:</strong> para crear la primera versión de una skill rápido. El agente genera una estructura razonable que luego refinaís a mano. No esperéis que quede perfecta a la primera — el valor está en el punto de partida, no en el resultado final.
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-4">
+    <div class="final-grid">
+      <div class="final-card">
+        <div class="num">1</div>
+        <p>archivo SKILL.md. Con name, description y el cuerpo de instrucciones. Es todo lo que necesita una skill funcional.</p>
+      </div>
+      <div class="final-card">
+        <div class="num">∞</div>
+        <p>proyectos donde se activa. La skill vive en ~/.gemini/skills/ y está disponible en cualquier proyecto de tu máquina que use ese patrón.</p>
+      </div>
+      <div class="final-card">
+        <div class="num">0</div>
+        <p>tokens gastados hasta que se necesita. El cuerpo no se carga hasta que el agente decide activar la skill.</p>
+      </div>
+      <div class="final-card">
+        <div class="num">3</div>
+        <p>agentes compatibles sin cambiar nada: Gemini CLI, Claude Code y Cursor leen el mismo formato SKILL.md — solo cambia la carpeta donde se guardan.</p>
+      </div>
+    </div>
+
+    <div class="takeaway-box">
+      <strong>El ciclo completo:</strong> requisitos claros → skill de arquitectura → prompt conciso → agente autónomo → revisión del resultado. Cada pieza reduce el trabajo de la siguiente. Las skills son la forma de no empezar desde cero en cada proyecto.
+    </div>
+
+    <div class="info-box" style="margin-top:1.5rem;">
+      <strong>Nota sobre el documento siguiente (Sesión 2c):</strong> El siguiente documento de esta serie muestra cómo estructurar un proyecto para trabajar con <strong>Claude Code</strong>, que es la herramienta que usa el profesor. Claude Code no tiene tier gratuito — no es la herramienta del curso. Ese documento existe como ejemplo de referencia, con esa advertencia explícita al principio. Los conceptos son idénticos a los de Gemini CLI; lo que cambia son los nombres de carpetas y archivos: <code>.claude/</code> en vez de <code>.gemini/</code>, <code>CLAUDE.md</code> en vez de <code>GEMINI.md</code>.
+    </div>
+
+    <div class="divider"></div>
+    <p style="font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:0.06em;">Sesión 2b · Skills completado</p>
+  </div>
+</section>
+
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// DARK MODE
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  sessionStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+(function() {
+  const saved = sessionStorage.getItem('theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+
+const progressBar = document.getElementById('progress-bar');
+function updateProgress() {
+  const pct = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+  progressBar.style.width = Math.min(pct, 100) + '%';
+}
+const scrollTopBtn = document.getElementById('scroll-top');
+function updateScrollTop() { scrollTopBtn.classList.toggle('visible', window.scrollY > 400); }
+
+const sections = ['s0','s1','s2','s3','s4','s5'];
+const dots = document.querySelectorAll('.nav-dot');
+function updateNav() {
+  let current = 0;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.5) current = i;
+  });
+  dots.forEach((dot, i) => {
+    dot.classList.remove('active','visited');
+    if (i === current) dot.classList.add('active');
+    else if (i < current) dot.classList.add('visited');
+  });
+}
+dots.forEach((dot, i) => dot.addEventListener('click', () => document.getElementById(sections[i])?.scrollIntoView({ behavior: 'smooth' })));
+
+const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+function toggleCollapsible(id) { document.getElementById(id).classList.toggle('open'); }
+
+window.addEventListener('scroll', () => { updateProgress(); updateNav(); updateScrollTop(); }, { passive: true });
+updateProgress(); updateNav();
+setTimeout(() => { document.querySelectorAll('#s0 .reveal').forEach(el => el.classList.add('visible')); }, 100);
+</script>
+</body>
+</html>

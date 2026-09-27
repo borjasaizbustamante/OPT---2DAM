@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sesión 1 · El arte del prompt</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EE;
+    --surface: #EDEAE2;
+    --surface2: #E2DED5;
+    --ink: #1A1916;
+    --ink2: #4A4843;
+    --ink3: #8A8780;
+    --accent: #C4470A;
+    --accent2: #E8A87C;
+    --accent-light: #FAF0E8;
+    --gold: #B8962E;
+    --gold-light: #F5EDD0;
+    --border: rgba(26,25,22,0.12);
+    --border2: rgba(26,25,22,0.06);
+    --green: #2A6B3A;
+    --green-light: #E8F5EC;
+    --mono: 'DM Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 4px;
+    --radius-lg: 10px;
+    --shadow: 0 2px 8px rgba(26,25,22,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* PROGRESS BAR */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--accent);
+    width: 0%;
+    z-index: 1000;
+    transition: width 0.3s ease;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(247,244,238,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-brand {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-steps {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink3);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-dot.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: scale(1.25);
+  }
+
+  .nav-dot.visited {
+    background: var(--ink3);
+    border-color: var(--ink3);
+  }
+
+  /* SECTIONS */
+  section {
+    min-height: 100vh;
+    padding: 100px 2rem 80px;
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* REVEAL ANIMATION */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-label::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-intro {
+    font-size: 1.15rem;
+    color: var(--ink2);
+    max-width: 620px;
+    line-height: 1.75;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink3);
+  }
+
+  .meta-value {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    bottom: -20px;
+    right: -20px;
+    font-family: var(--serif);
+    font-size: 200px;
+    color: rgba(196,71,10,0.04);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* SECTION HEADERS */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+    color: var(--ink);
+  }
+
+  .section-intro {
+    font-size: 1.05rem;
+    color: var(--ink2);
+    max-width: 640px;
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+  }
+
+  /* ANATOMY CARDS */
+  .anatomy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .anatomy-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .anatomy-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .anatomy-card-accent {
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .anatomy-card h3 {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+    margin-left: 8px;
+  }
+
+  .anatomy-card p {
+    font-size: 13px;
+    color: var(--ink2);
+    line-height: 1.6;
+    margin-left: 8px;
+  }
+
+  /* PROMPT BLOCKS */
+  .prompt-wrapper {
+    margin-bottom: 2rem;
+  }
+
+  .prompt-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink3);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .prompt-box {
+    background: var(--ink);
+    color: #E8E4DC;
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1.7;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .prompt-box .highlight-part {
+    color: var(--accent2);
+    position: relative;
+  }
+
+  .prompt-box .highlight-new {
+    color: #7DD3A8;
+    position: relative;
+    animation: fadeInGreen 0.4s ease;
+  }
+
+  @keyframes fadeInGreen {
+    from { opacity: 0; background: rgba(125,211,168,0.15); }
+    to { opacity: 1; background: transparent; }
+  }
+
+  .prompt-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin: 0 2px;
+    vertical-align: middle;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+.tag-rol { background: #7A2210; color: #FFD4B8; }
+.tag-ctx { background: #1A5C38; color: #B8F0D4; }
+.tag-fmt { background: #7A6210; color: #FFE9A0; }
+.tag-res { background: #3D2A7A; color: #D4C0FF; }
+
+  /* RESPONSE SIMULATION */
+  .response-wrapper {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--border2);
+    padding-top: 1.5rem;
+  }
+
+  .response-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .response-label::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    display: block;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .response-box {
+    background: var(--green-light);
+    border: 1px solid rgba(42,107,58,0.15);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.8;
+    position: relative;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.6s ease, opacity 0.4s ease, padding 0.3s ease;
+  }
+
+  .response-box.open {
+    max-height: 1200px;
+    opacity: 1;
+  }
+
+  .response-box strong {
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .response-box h4 {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--green);
+    margin: 1rem 0 0.4rem;
+  }
+
+  .response-box h4:first-child { margin-top: 0; }
+
+  .response-box ul {
+    padding-left: 1.2rem;
+    margin: 0.5rem 0;
+  }
+
+  .response-box ul li {
+    margin-bottom: 0.3rem;
+  }
+
+  .show-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    margin-top: 1rem;
+  }
+
+  .show-btn:hover {
+    background: var(--surface);
+    border-color: var(--ink3);
+    color: var(--ink);
+  }
+
+  .show-btn .arrow {
+    transition: transform 0.3s;
+    display: inline-block;
+  }
+
+  .show-btn.open .arrow { transform: rotate(90deg); }
+
+  /* PAUSE BADGE */
+  .pause-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gold-light);
+    border: 1px solid rgba(184,150,46,0.3);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 1.5rem 0;
+  }
+
+  .pause-badge::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 1.5s infinite;
+  }
+
+  /* PART EVOLUTION */
+  .parts-evolution {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 1.5rem 0;
+  }
+
+  .part-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+  }
+
+  .part-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  /* COMPARISON */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 1.5rem 0;
+  }
+
+  .compare-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+  }
+
+  .compare-card h4 {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink3);
+    margin-bottom: 1rem;
+  }
+
+  /* RESTRICTIONS */
+  .restriction-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 1.5rem 0;
+  }
+
+  .restriction-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .restriction-icon {
+    width: 28px; height: 28px;
+    border-radius: var(--radius);
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+
+  .restriction-text {
+    font-size: 13px;
+    color: var(--ink2);
+    line-height: 1.6;
+  }
+
+  .restriction-text strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 500;
+    margin-bottom: 2px;
+    font-size: 13px;
+  }
+
+  /* TYPEWRITER CURSOR */
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--accent2);
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+    margin-left: 2px;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* SUMMARY / TAKEAWAY */
+  .takeaway-box {
+    background: var(--accent-light);
+    border: 1px solid rgba(196,71,10,0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    padding: 1.25rem 1.5rem;
+    margin: 2rem 0;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.75;
+  }
+
+  .takeaway-box strong {
+    color: var(--accent);
+  }
+
+  /* DIVIDER */
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+    margin: 2rem 0;
+  }
+
+  /* FORMULA */
+  .formula {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+
+  .formula-part {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .formula-op {
+    color: var(--ink3);
+    font-size: 18px;
+    font-weight: 300;
+  }
+
+  /* SCROLLTOP */
+  #scroll-top {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 40px; height: 40px;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 99;
+  }
+
+  #scroll-top.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* SECTION SEPARATOR */
+  .section-sep {
+    border: none;
+    border-top: 1px solid var(--border2);
+    margin: 0;
+  }
+
+  /* FINAL */
+  .final-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 2rem 0;
+  }
+
+  .final-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+  }
+
+  .final-card .num {
+    font-family: var(--serif);
+    font-size: 2rem;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .final-card p {
+    font-size: 13px;
+    color: var(--ink2);
+    line-height: 1.6;
+  }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    section { padding: 90px 1.25rem 60px; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .final-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav>
+  <span class="nav-brand">Sesión 1 · Prompting</span>
+  <div class="nav-steps">
+    <div class="nav-dot active" data-section="0" title="Intro"></div>
+    <div class="nav-dot" data-section="1" title="¿Qué es un prompt?"></div>
+    <div class="nav-dot" data-section="2" title="Prompt 1"></div>
+    <div class="nav-dot" data-section="3" title="Prompt 2: Rol"></div>
+    <div class="nav-dot" data-section="4" title="Prompt 3: Formato"></div>
+    <div class="nav-dot" data-section="5" title="Prompt 4: Restricciones"></div>
+    <div class="nav-dot" data-section="6" title="Cierre"></div>
+  </div>
+</nav>
+
+<!-- ======================== SECCIÓN 0: HERO ======================== -->
+<section id="s0">
+  <div class="reveal">
+    <div class="hero-label">Formación docente · IA aplicada</div>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <h1>El arte de<br>hablar con <em>máquinas</em></h1>
+  </div>
+  <div class="reveal reveal-delay-2">
+    <p class="hero-intro">
+      Los modelos de lenguaje son herramientas extraordinariamente potentes. Lo que los limita, casi siempre, no es su capacidad: somos nosotros. Esta sesión trata de aprender a pedir bien.
+    </p>
+  </div>
+  <div class="reveal reveal-delay-3">
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-label">Duración</span>
+        <span class="meta-value">90 min</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Formato</span>
+        <span class="meta-value">Demo + práctica</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Herramientas</span>
+        <span class="meta-value">Cualquier LLM</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Nivel</span>
+        <span class="meta-value">0 → intermedio</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-bg-text">?</div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== SECCIÓN 1: QUÉ ES UN PROMPT ======================== -->
+<section id="s1">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">1</span> Conceptos base</div>
+    <h2>¿Qué es exactamente un prompt?</h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">
+      Un prompt no es "lo que le escribes al chat". Es la instrucción completa que recibe el modelo: incluye contexto, rol, formato esperado y restricciones. La mayoría de la gente solo usa el 20% de lo que puede expresar.
+    </p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="anatomy-grid">
+      <div class="anatomy-card">
+        <div class="anatomy-card-accent" style="background:#C4470A;"></div>
+        <h3 style="color:#C4470A;">Rol</h3>
+        <p>¿Quién debe ser el modelo? Un experto, un docente, un crítico, un abogado del diablo...</p>
+      </div>
+      <div class="anatomy-card">
+        <div class="anatomy-card-accent" style="background:#2A6B3A;"></div>
+        <h3 style="color:#2A6B3A;">Contexto</h3>
+        <p>¿Para quién es la respuesta? ¿Qué sabe (o no sabe) el receptor? ¿Qué situación hay detrás?</p>
+      </div>
+      <div class="anatomy-card">
+        <div class="anatomy-card-accent" style="background:#B8962E;"></div>
+        <h3 style="color:#B8962E;">Tarea</h3>
+        <p>La instrucción concreta. Cuanto más específica, mejor. Verbos de acción: explica, resume, compara, reescribe...</p>
+      </div>
+      <div class="anatomy-card">
+        <div class="anatomy-card-accent" style="background:#5B4A9E;"></div>
+        <h3 style="color:#5B4A9E;">Formato</h3>
+        <p>¿Cómo debe estar organizada la respuesta? Longitud, estructura, uso de listas, párrafos, tablas...</p>
+      </div>
+      <div class="anatomy-card">
+        <div class="anatomy-card-accent" style="background:#8A8780;"></div>
+        <h3 style="color:#4A4843;">Restricciones</h3>
+        <p>Lo que el modelo NO debe hacer. Evitar tecnicismos, no usar un idioma, no exceder X palabras...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="takeaway-box">
+      <strong>Punto clave:</strong> Ningún prompt necesita las cinco partes siempre. Pero saber que existen te permite tomar decisiones conscientes sobre qué incluir y qué omitir.
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-4">
+    <div class="formula">
+      <span class="formula-part tag-rol">Rol</span>
+      <span class="formula-op">+</span>
+      <span class="formula-part tag-ctx">Contexto</span>
+      <span class="formula-op">+</span>
+      <span class="formula-part" style="background:rgba(184,150,46,0.15);color:#8A6A10;">Tarea</span>
+      <span class="formula-op">+</span>
+      <span class="formula-part tag-fmt">Formato</span>
+      <span class="formula-op">+</span>
+      <span class="formula-part tag-res">Restricciones</span>
+      <span class="formula-op">=</span>
+      <span style="font-weight:500;color:var(--ink);">Prompt completo</span>
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== SECCIÓN 2: PROMPT 1 ======================== -->
+<section id="s2">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">2</span> Prompt 1 · Solo la tarea</div>
+    <h2>El punto de partida: pedir sin más</h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">
+      Empezamos por lo más simple. Sin rol, sin contexto, sin formato. Solo una pregunta directa. El modelo decide el resto: qué incluir, cómo estructurarlo, con qué profundidad responder.
+    </p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="parts-evolution">
+      <div class="part-row">
+        <span class="part-pill" style="background:rgba(184,150,46,0.15);color:#8A6A10;border:1px solid rgba(184,150,46,0.3);">✓ Tarea</span>
+        <span style="font-size:13px;color:var(--ink2);">Lo único que ponemos</span>
+      </div>
+      <div class="part-row">
+        <span class="part-pill" style="background:var(--surface2);color:var(--ink3);border:1px solid var(--border);">— Rol</span>
+        <span class="part-pill" style="background:var(--surface2);color:var(--ink3);border:1px solid var(--border);">— Contexto</span>
+        <span class="part-pill" style="background:var(--surface2);color:var(--ink3);border:1px solid var(--border);">— Formato</span>
+        <span class="part-pill" style="background:var(--surface2);color:var(--ink3);border:1px solid var(--border);">— Restricciones</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="prompt-wrapper">
+      <div class="prompt-label">📤 Prompt enviado al modelo</div>
+      <div class="prompt-box">
+        ¿Qué es el Quijote de la Mancha?<span class="cursor"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
+
+  <div class="reveal reveal-delay-4">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Abrid un chat nuevo. Escribid exactamente ese prompt. ¿Qué os da? ¿Cuánto texto? ¿Qué estructura elige el modelo por defecto?</p>
+
+    <button class="show-btn" onclick="toggleResponse('r1', this)">
+      <span class="arrow">▶</span> Ver respuesta simulada
+    </button>
+
+    <div class="response-wrapper">
+      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-box" id="r1">
+        <h4>El ingenioso hidalgo don Quijote de la Mancha</h4>
+        <p><em>Don Quijote de la Mancha</em> es una novela escrita por Miguel de Cervantes Saavedra, publicada en dos partes: la primera en 1605 y la segunda en 1615. Está considerada universalmente como una de las obras más importantes de la literatura en lengua española y una de las grandes novelas de la historia de la literatura occidental.</p>
+        <h4>La trama</h4>
+        <p>El libro narra las aventuras de Alonso Quijano, un hidalgo manchego de mediana edad que, enloquecido por la lectura excesiva de libros de caballerías, decide convertirse en caballero andante bajo el nombre de don Quijote de la Mancha. Acompañado de su fiel escudero Sancho Panza, un labrador de buen sentido común, sale al mundo a deshacer entuertos y buscar aventuras, a menudo confundiendo la realidad con su imaginación desbocada —el episodio más famoso es su batalla contra los molinos de viento, a los que toma por gigantes.</p>
+        <h4>Importancia literaria</h4>
+        <p>La obra está considerada la primera novela moderna en el sentido pleno del término. Cervantes inauguró recursos narrativos que siglos después seguirían siendo fundamentales: la ironía metanarrativa, el narrador poco fiable, los personajes con psicología compleja y la reflexión sobre la propia ficción.</p>
+        <h4>Legado</h4>
+        <p>Ha sido traducida a más de 140 idiomas y es, tras la Biblia, el libro más editado de la historia. Su influencia abarca la filosofía, la psicología (el "quijotismo" como rasgo de carácter) y toda la literatura occidental posterior.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-5">
+    <div class="takeaway-box" style="margin-top:2rem;">
+      <strong>Observad:</strong> Sin instrucciones, el modelo elige por defecto respuestas largas, con subtítulos, enciclopédicas. Eso puede ser útil o completamente inútil según para qué lo necesitéis.
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== SECCIÓN 3: PROMPT 2 - ROL ======================== -->
+<section id="s3">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">3</span> Prompt 2 · Añadimos Rol + Contexto</div>
+    <h2>Darle un papel cambia todo</h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">
+      El mismo tema, pero ahora le decimos quién debe ser el modelo y para quién habla. El rol activa un marco de referencia distinto: vocabulario, profundidad, enfoque pedagógico. El contexto afina el objetivo.
+    </p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="parts-evolution">
+      <div class="part-row">
+        <span class="part-pill tag-rol" style="border:1px solid rgba(196,71,10,0.3);">✦ Rol</span>
+        <span class="part-pill tag-ctx" style="border:1px solid rgba(42,107,58,0.3);">✦ Contexto</span>
+        <span class="part-pill" style="background:rgba(184,150,46,0.15);color:#8A6A10;border:1px solid rgba(184,150,46,0.3);">✓ Tarea</span>
+        <span style="font-size:13px;color:var(--ink2);">Añadimos dos partes nuevas — en un chat nuevo</span>
+      </div>
+      <div style="margin-top:0.75rem;padding:0.75rem 1rem;background:var(--gold-light);border:1px solid rgba(184,150,46,0.3);border-radius:var(--radius);font-size:13px;color:var(--ink2);line-height:1.6;">
+        <strong style="color:var(--ink);">¿Por qué chat nuevo?</strong> El modelo acumula todo lo que habéis escrito en la conversación. Si lanzáis el nuevo prompt en el mismo chat, el contexto anterior contamina la respuesta: el modelo ya «sabe» el tema y puede ignorar o mezclar vuestras nuevas instrucciones. Para ver el efecto real del rol y el contexto, necesitáis partir de cero.
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="prompt-wrapper">
+      <div class="prompt-label">📤 Prompt enviado al modelo (chat nuevo)</div>
+      <div class="prompt-box">
+        <span class="highlight-part">[ROL] Actúa como un profesor de Lengua y Literatura de 3º de la ESO.</span><br><br>
+        <span class="highlight-new">[CONTEXTO] Tus alumnos tienen 14-15 años y acaban de mencionar el Quijote en clase por primera vez.</span><br><br>
+        [TAREA] Explícales qué es el Quijote de la Mancha.<span class="cursor"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4>Sin rol · respuesta por defecto</h4>
+        <p style="font-size:13px;color:var(--ink2);line-height:1.7;">Enciclopédica. Subtítulos formales. Datos literarios técnicos. Podría salir de la Wikipedia. Sin destinatario claro.</p>
+      </div>
+      <div class="compare-card" style="border-color:rgba(42,107,58,0.25);background:var(--green-light);">
+        <h4 style="color:var(--green);">Con rol + contexto · qué esperamos</h4>
+        <p style="font-size:13px;color:var(--ink2);line-height:1.7;">Lenguaje accesible. Analogías cercanas a adolescentes. Menos datos, más enganches narrativos. Tono cercano.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
+
+  <div class="reveal reveal-delay-4">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Chat nuevo. ¿Cambia el tono? ¿La estructura? ¿El vocabulario? Comparad con la respuesta anterior.</p>
+    <button class="show-btn" onclick="toggleResponse('r2', this)">
+      <span class="arrow">▶</span> Ver respuesta simulada
+    </button>
+    <div class="response-wrapper">
+      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-box" id="r2">
+        <p>Muy bien, vamos a esto. ¿Alguno ha escuchado hablar de don Quijote? Ese señor que se peleó con unos molinos de viento pensando que eran gigantes. Pues sí, ese mismo.</p>
+        <p>El Quijote es un libro que escribió Miguel de Cervantes hace más de 400 años, en 1605. Pero no os asustéis por la fecha: sigue siendo uno de los libros más leídos del mundo, y eso tiene una razón.</p>
+        <h4>¿De qué va?</h4>
+        <p>El protagonista es Alonso Quijano, un señor mayor que está tan obsesionado con los libros de aventuras de su época —como vosotros podríais estarlo con una saga de fantasía— que acaba creyéndose que él mismo es un héroe. Se inventa un nombre, don Quijote de la Mancha, busca un compañero de viaje (Sancho Panza, un tipo con los pies en la tierra) y se lanza a "vivir aventuras".</p>
+        <p>El problema es que sus aventuras son, casi siempre, malentendidos ridículos. Ve molinos de viento y cree que son gigantes. Ve una venta de camino y cree que es un castillo.</p>
+        <h4>¿Y por qué importa?</h4>
+        <p>Porque Cervantes no estaba contando una historia de caballeros: estaba hablando de la diferencia entre cómo vemos el mundo y cómo es en realidad. De creer tanto en algo que te ciega. Y eso, cuatro siglos después, sigue siendo muy actual.</p>
+        <p>La semana que viene os traigo algunos fragmentos. Prometo que no son tan difíciles como parecen.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-5">
+    <div class="takeaway-box" style="margin-top:2rem;">
+      <strong>El rol no es decorativo.</strong> Activa una "voz" distinta en el modelo. El mismo conocimiento, presentado de forma radicalmente diferente según a quién va dirigido.
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== SECCIÓN 4: PROMPT 3 - FORMATO ======================== -->
+<section id="s4">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">4</span> Prompt 3 · Añadimos Formato</div>
+    <h2>Controlar la forma de la respuesta</h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">
+      El modelo puede generar exactamente lo que necesitamos si le decimos cómo debe estar organizado. Longitud, número de secciones, uso de listas... todo es negociable. Aquí lo forzamos explícitamente.
+    </p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="parts-evolution">
+      <div class="part-row">
+        <span class="part-pill tag-rol" style="border:1px solid rgba(196,71,10,0.3);">✓ Rol</span>
+        <span class="part-pill tag-ctx" style="border:1px solid rgba(42,107,58,0.3);">✓ Contexto</span>
+        <span class="part-pill" style="background:rgba(184,150,46,0.15);color:#8A6A10;border:1px solid rgba(184,150,46,0.3);">✓ Tarea</span>
+        <span class="part-pill tag-fmt" style="border:1px solid rgba(184,150,46,0.3);">✦ Formato</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="prompt-wrapper">
+      <div class="prompt-label">📤 Prompt enviado al modelo (chat nuevo)</div>
+      <div class="prompt-box">
+        [ROL] Actúa como un profesor de Lengua y Literatura de 3º de la ESO.<br><br>
+        [CONTEXTO] Tus alumnos tienen 14-15 años y acaban de mencionar el Quijote en clase por primera vez.<br><br>
+        [TAREA] Explícales qué es el Quijote de la Mancha.<br><br>
+        <span class="highlight-new">[FORMATO] Estructura la respuesta así:<br>
+        · Un párrafo de introducción que enganche<br>
+        · Tres párrafos de desarrollo (trama, personajes, por qué importa hoy)<br>
+        · Un párrafo final con una pregunta que invite a reflexionar<br>
+        · Sin listas ni viñetas. Todo en prosa.</span><span class="cursor"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
+
+  <div class="reveal reveal-delay-4">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Chat nuevo. ¿Respeta la estructura? ¿Qué pasa si pedís 5 párrafos en lugar de 3?</p>
+    <button class="show-btn" onclick="toggleResponse('r3', this)">
+      <span class="arrow">▶</span> Ver respuesta simulada
+    </button>
+    <div class="response-wrapper">
+      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-box" id="r3">
+        <p>Hace cuatrocientos años, un escritor español llamado Miguel de Cervantes hizo algo que nadie había hecho antes: escribió un libro sobre alguien que había leído demasiados libros. El resultado fue <em>Don Quijote de la Mancha</em>, publicado en 1605, y desde entonces no ha dejado de leerse en ningún rincón del mundo.</p>
+        <p>La historia arranca con Alonso Quijano, un señor de mediana edad que vive en La Mancha y que está tan obsesionado con las novelas de caballería de su época —los equivalentes a nuestras series de fantasía— que acaba confundiendo la ficción con la realidad. Decide convertirse en un caballero andante, se pone una armadura oxidada, monta su viejo caballo Rocinante y sale al mundo a vivir aventuras. El problema es que las aventuras que imagina no coinciden en absoluto con lo que tiene delante: ataca molinos de viento creyendo que son gigantes, confunde una posada con un castillo y se mete en lío tras lío por culpa de esa diferencia entre lo que ve y lo que hay.</p>
+        <p>A su lado viaja Sancho Panza, su escudero, un labrador sin estudios pero con mucho sentido común, que representa todo lo contrario: los pies en la tierra, la realidad, el pragmatismo. La relación entre los dos es el corazón del libro: don Quijote con sus ideales imposibles y Sancho con su sentido práctico se complementan, se contradicen y se necesitan mutuamente. Es una de las parejas más famosas de toda la literatura.</p>
+        <p>Cervantes no estaba simplemente contando aventuras cómicas. Estaba hablando de algo mucho más profundo: la tensión entre los ideales y la realidad, entre lo que soñamos y lo que encontramos. Don Quijote cree con una fe absoluta en un mundo que no existe. Y esa fe, aunque le cause ridículo y dolor, también le da una grandeza que los demás personajes —más cuerdos, más prudentes— no tienen. Cuatro siglos después, seguimos reconociéndonos en ese conflicto.</p>
+        <p>Y ahora la pregunta para vosotros: ¿conocéis a alguien —o habéis sido vosotros mismos en algún momento— que se haya empeñado tanto en creer en algo que no veía la realidad? ¿Es eso una locura o, a veces, una forma de fuerza?</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-5">
+    <div class="takeaway-box" style="margin-top:2rem;">
+      <strong>El formato no es cosmética.</strong> Es parte de la instrucción. Si no lo especificáis, el modelo decide por vosotros. Y no siempre acierta con lo que necesitáis.
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== SECCIÓN 5: PROMPT 4 - RESTRICCIONES ======================== -->
+<section id="s5">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">5</span> Prompt 4 · Añadimos Restricciones</div>
+    <h2>Decirle al modelo lo que <em>no</em> debe hacer</h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">
+      Las restricciones acotan el espacio de respuesta. Son tan importantes como las instrucciones positivas: sin ellas, el modelo puede incluir cosas que os sobran, usar un tono que no queréis o extenderse más de lo necesario.
+    </p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="parts-evolution">
+      <div class="part-row">
+        <span class="part-pill tag-rol" style="border:1px solid rgba(196,71,10,0.3);">✓ Rol</span>
+        <span class="part-pill tag-ctx" style="border:1px solid rgba(42,107,58,0.3);">✓ Contexto</span>
+        <span class="part-pill" style="background:rgba(184,150,46,0.15);color:#8A6A10;border:1px solid rgba(184,150,46,0.3);">✓ Tarea</span>
+        <span class="part-pill tag-fmt" style="border:1px solid rgba(184,150,46,0.3);">✓ Formato</span>
+        <span class="part-pill tag-res" style="border:1px solid rgba(147,112,219,0.3);">✦ Restricciones</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Tipos de restricciones que podéis usar:</p>
+    <div class="restriction-list">
+      <div class="restriction-item">
+        <div class="restriction-icon">📏</div>
+        <div class="restriction-text">
+          <strong>Longitud</strong>
+          "No superes 200 palabras", "respuesta en máximo 5 frases"
+        </div>
+      </div>
+      <div class="restriction-item">
+        <div class="restriction-icon">🚫</div>
+        <div class="restriction-text">
+          <strong>Contenido prohibido</strong>
+          "No menciones fechas ni datos biográficos del autor"
+        </div>
+      </div>
+      <div class="restriction-item">
+        <div class="restriction-icon">🗣️</div>
+        <div class="restriction-text">
+          <strong>Tono y registro</strong>
+          "Sin tecnicismos literarios", "evita el tono académico"
+        </div>
+      </div>
+      <div class="restriction-item">
+        <div class="restriction-icon">🌍</div>
+        <div class="restriction-text">
+          <strong>Idioma o variedad</strong>
+          "Solo en castellano", "evita anglicismos"
+        </div>
+      </div>
+      <div class="restriction-item">
+        <div class="restriction-icon">🔄</div>
+        <div class="restriction-text">
+          <strong>Referencias externas</strong>
+          "Sin mencionar otras obras literarias como comparación"
+        </div>
+      </div>
+      <div class="restriction-item">
+        <div class="restriction-icon">🎭</div>
+        <div class="restriction-text">
+          <strong>Comportamiento del modelo</strong>
+          "No des tu opinión personal", "no hagas preguntas retóricas"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="prompt-wrapper">
+      <div class="prompt-label">📤 Prompt completo · las 5 partes (chat nuevo)</div>
+      <div class="prompt-box">
+        [ROL] Actúa como un profesor de Lengua y Literatura de 3º de la ESO.<br><br>
+        [CONTEXTO] Tus alumnos tienen 14-15 años y acaban de mencionar el Quijote en clase por primera vez.<br><br>
+        [TAREA] Explícales qué es el Quijote de la Mancha.<br><br>
+        [FORMATO] Un párrafo de introducción, tres de desarrollo (trama, personajes, relevancia actual), un párrafo final con una pregunta reflexiva. Todo en prosa, sin listas.<br><br>
+        <span class="highlight-new">[RESTRICCIONES] No uses tecnicismos literarios (nada de "metanarrativa", "intertextualidad", etc.). No menciones datos biográficos de Cervantes. No excedas 300 palabras en total.</span><span class="cursor"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
+
+  <div class="reveal reveal-delay-4">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Prompt completo, chat nuevo. ¿Respeta todas las restricciones? Intentad romperlas: pedid algo que se contradiga con las restricciones y ved qué pasa.</p>
+    <button class="show-btn" onclick="toggleResponse('r4', this)">
+      <span class="arrow">▶</span> Ver respuesta simulada
+    </button>
+    <div class="response-wrapper">
+      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-box" id="r4">
+        <p>Hay libros que se escriben para una época y hay libros que se escriben para todas. <em>Don Quijote de la Mancha</em>, publicado en 1605, pertenece al segundo grupo, y cuatrocientos años después sigue siendo el libro en español más leído del mundo. Eso no es casualidad.</p>
+        <p>La historia es la de Alonso Quijano, un hombre de mediana edad que ha leído tantas novelas de aventuras que acaba confundiéndose: cree que él mismo puede ser el héroe que busca. Se inventa un nombre, sale al mundo con una armadura vieja y su viejo caballo, y empieza a vivir "aventuras" que en realidad son malentendidos ridículos. El más famoso: ataca unos molinos de viento creyendo que son gigantes monstruosos.</p>
+        <p>A su lado está Sancho Panza, su compañero de viaje: un hombre sin estudios, práctico, con los pies en la tierra. Don Quijote sueña; Sancho ve la realidad. Juntos forman una de las parejas más famosas de la literatura porque, en el fondo, se complementan: uno tiene ideales sin sentido común, el otro tiene sentido común sin ideales.</p>
+        <p>Lo que hace que este libro siga importando hoy es que habla de algo que todos conocemos: la diferencia entre lo que queremos que sea el mundo y lo que realmente es. Todos hemos sido don Quijote en algún momento, empeñados en ver gigantes donde solo hay molinos.</p>
+        <p>¿Se os ocurre alguna situación de vuestra vida en la que os hayáis convencido de algo que luego resultó ser muy distinto de lo que pensabais?</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-5">
+    <div class="takeaway-box" style="margin-top:2rem;">
+      <strong>El prompt completo no es más trabajo:</strong> es menos revisión posterior. Cuanto más claro eres al pedir, menos tiempo pierdes editando lo que el modelo te da.
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== SECCIÓN 6: CIERRE ======================== -->
+<section id="s6">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">6</span> Cierre</div>
+    <h2>Lo que os lleváis de aquí</h2>
+  </div>
+
+  <div class="reveal reveal-delay-1">
+    <div class="final-grid">
+      <div class="final-card">
+        <div class="num">5</div>
+        <p>partes en un prompt: rol, contexto, tarea, formato, restricciones. No siempre las cinco. Siempre conscientemente.</p>
+      </div>
+      <div class="final-card">
+        <div class="num">≠</div>
+        <p>El mismo tema en chats distintos con contextos distintos da resultados radicalmente distintos. El modelo no "recuerda" entre chats.</p>
+      </div>
+      <div class="final-card">
+        <div class="num">←</div>
+        <p>Las restricciones van en negativo. Decirle al modelo qué no quieres es tan poderoso como decirle qué quieres.</p>
+      </div>
+      <div class="final-card">
+        <div class="num">∞</div>
+        <p>Un prompt no es una sentencia. Dentro del mismo chat podéis corregir el tono, añadir restricciones tardías, pedir variantes o cambiar el destinatario. El modelo lleva el historial; vosotros solo corregís el rumbo. Abrid chat nuevo solo cuando queráis empezar desde cero con un tema distinto.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="takeaway-box">
+      <strong>La pregunta real no es "¿qué le pregunto a la IA?"</strong><br>
+      Es "¿qué necesito exactamente, para quién, en qué formato, y qué no quiero que haga?" Si podéis responder eso, el prompt se escribe solo.
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="divider"></div>
+    <p style="font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:0.06em;">
+      Sesión 1 completada · Siguiente: CLI
+    </p>
+  </div>
+</section>
+
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Volver arriba">↑</button>
+
+<script>
+// PROGRESS BAR
+const progressBar = document.getElementById('progress-bar');
+function updateProgress() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+}
+
+// SCROLL TOP BUTTON
+const scrollTopBtn = document.getElementById('scroll-top');
+function updateScrollTop() {
+  if (window.scrollY > 400) scrollTopBtn.classList.add('visible');
+  else scrollTopBtn.classList.remove('visible');
+}
+
+// NAV DOTS
+const sections = ['s0','s1','s2','s3','s4','s5','s6'];
+const dots = document.querySelectorAll('.nav-dot');
+
+function updateNav() {
+  let current = 0;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.5) current = i;
+    }
+  });
+  dots.forEach((dot, i) => {
+    dot.classList.remove('active', 'visited');
+    if (i === current) dot.classList.add('active');
+    else if (i < current) dot.classList.add('visited');
+  });
+}
+
+dots.forEach((dot, i) => {
+  dot.addEventListener('click', () => {
+    const el = document.getElementById(sections[i]);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// REVEAL ON SCROLL
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+revealEls.forEach(el => observer.observe(el));
+
+// TOGGLE RESPONSE
+function toggleResponse(id, btn) {
+  const box = document.getElementById(id);
+  const isOpen = box.classList.contains('open');
+  box.classList.toggle('open');
+  btn.classList.toggle('open');
+  const arrow = btn.querySelector('.arrow');
+  if (!isOpen) {
+    btn.innerHTML = '<span class="arrow">▼</span> Ocultar respuesta';
+    btn.classList.add('open');
+  } else {
+    btn.innerHTML = '<span class="arrow">▶</span> Ver respuesta simulada';
+    btn.classList.remove('open');
+  }
+}
+
+window.addEventListener('scroll', () => {
+  updateProgress();
+  updateNav();
+  updateScrollTop();
+}, { passive: true });
+
+updateProgress();
+updateNav();
+
+// TRIGGER REVEALS for hero immediately
+setTimeout(() => {
+  document.querySelectorAll('#s0 .reveal').forEach(el => el.classList.add('visible'));
+}, 100);
+</script>
+</body>
+</html>

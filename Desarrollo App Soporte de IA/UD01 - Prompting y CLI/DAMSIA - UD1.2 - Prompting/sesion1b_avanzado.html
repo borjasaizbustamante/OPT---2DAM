@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sesión 1B · Prompting avanzado</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0E1117;
+    --surface: #161B26;
+    --surface2: #1E2535;
+    --surface3: #252D40;
+    --ink: #E8E4DC;
+    --ink2: #9BA4B8;
+    --ink3: #5A6480;
+    --accent: #4A90D9;
+    --accent-dim: rgba(74,144,217,0.15);
+    --accent-border: rgba(74,144,217,0.3);
+    --green: #3DBF82;
+    --green-dim: rgba(61,191,130,0.12);
+    --green-border: rgba(61,191,130,0.3);
+    --amber: #E8A84A;
+    --amber-dim: rgba(232,168,74,0.12);
+    --amber-border: rgba(232,168,74,0.3);
+    --purple: #A07DE8;
+    --purple-dim: rgba(160,125,232,0.12);
+    --purple-border: rgba(160,125,232,0.3);
+    --border: rgba(232,228,220,0.08);
+    --border2: rgba(232,228,220,0.04);
+    --mono: 'DM Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 4px;
+    --radius-lg: 10px;
+
+    --tag-iter-bg: #1A3A5F; --tag-iter-fg: #7EC8F5;
+    --tag-few-bg: #1A4A30; --tag-few-fg: #7AEAB0;
+    --tag-cot-bg: #4A3A10; --tag-cot-fg: #F5D07A;
+    --tag-meta-bg: #3A1A4A; --tag-meta-fg: #D07AEA;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--accent);
+    width: 0%;
+    z-index: 1000;
+    transition: width 0.3s ease;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(14,17,23,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-brand {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-brand span {
+    color: var(--accent);
+    margin-left: 6px;
+  }
+
+  .nav-steps { display: flex; gap: 6px; align-items: center; }
+
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink3);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-dot.active { background: var(--accent); border-color: var(--accent); transform: scale(1.25); }
+  .nav-dot.visited { background: var(--ink3); border-color: var(--ink3); }
+
+  section {
+    min-height: 100vh;
+    padding: 100px 2rem 80px;
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  .hero-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-label::before {
+    content: '';
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.8rem, 6vw, 4.2rem);
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+    color: var(--ink);
+  }
+  h2 em { font-style: italic; color: var(--accent); }
+
+  .hero-intro {
+    font-size: 1.1rem;
+    color: var(--ink2);
+    max-width: 620px;
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-meta { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink3); }
+  .meta-value { font-size: 15px; font-weight: 500; color: var(--ink); }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #0E1117;
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .section-intro {
+    font-size: 1.05rem;
+    color: var(--ink2);
+    max-width: 640px;
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+  }
+
+  .prompt-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink3);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .prompt-box {
+    background: #0A0D13;
+    border: 1px solid var(--border);
+    color: #C8D0E0;
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.8;
+    position: relative;
+  }
+
+  .hl-blue { color: #7EC8F5; }
+  .hl-green { color: #7AEAB0; }
+  .hl-amber { color: #F5D07A; }
+  .hl-purple { color: #D07AEA; }
+  .hl-new {
+    color: #7AEAB0;
+    animation: fadeInNew 0.5s ease;
+  }
+  @keyframes fadeInNew {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+    margin-left: 2px;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .response-wrapper { margin-top: 1.5rem; border-top: 1px solid var(--border2); padding-top: 1.5rem; }
+
+  .response-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .response-label::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    display: block;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .response-box {
+    background: var(--green-dim);
+    border: 1px solid var(--green-border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.8;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.7s ease, opacity 0.4s ease;
+  }
+  .response-box.open { max-height: 1400px; opacity: 1; }
+  .response-box strong { color: var(--green); font-weight: 500; }
+  .response-box h4 { font-size: 14px; font-weight: 500; color: var(--green); margin: 1rem 0 0.4rem; }
+  .response-box h4:first-child { margin-top: 0; }
+  .response-box ul { padding-left: 1.2rem; margin: 0.5rem 0; }
+  .response-box ul li { margin-bottom: 0.4rem; }
+  .response-box code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: rgba(61,191,130,0.15);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--green);
+  }
+
+  .show-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    margin-top: 1rem;
+  }
+  .show-btn:hover { background: var(--surface2); border-color: var(--ink3); color: var(--ink); }
+
+  .pause-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--amber-dim);
+    border: 1px solid var(--amber-border);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 1.5rem 0;
+  }
+  .pause-badge::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+    animation: pulse 1.5s infinite;
+  }
+
+  .takeaway-box {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    padding: 1.25rem 1.5rem;
+    margin: 2rem 0;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.75;
+  }
+  .takeaway-box strong { color: var(--accent); }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 1.5rem 0;
+  }
+
+  .concept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .concept-card:hover { transform: translateY(-2px); }
+  .concept-card-accent {
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+  }
+  .concept-card h3 {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+    margin-left: 10px;
+  }
+  .concept-card p { font-size: 13px; color: var(--ink2); line-height: 1.6; margin-left: 10px; }
+
+  .step-chain {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 1.5rem 0;
+    position: relative;
+  }
+
+  .chain-step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    position: relative;
+    padding-bottom: 20px;
+  }
+
+  .chain-step:last-child { padding-bottom: 0; }
+
+  .chain-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 28px;
+  }
+
+  .chain-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink2);
+    flex-shrink: 0;
+  }
+
+  .chain-line {
+    width: 1px;
+    flex: 1;
+    min-height: 20px;
+    background: var(--border);
+    margin-top: 4px;
+  }
+
+  .chain-content {
+    flex: 1;
+    padding-top: 4px;
+  }
+
+  .chain-content strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .chain-content p { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+
+  .chain-content .thought {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--amber);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .few-shot-pair {
+    margin: 1rem 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .fsp-row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    border-bottom: 1px solid var(--border2);
+  }
+  .fsp-row:last-child { border-bottom: none; }
+
+  .fsp-label {
+    background: var(--surface);
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink3);
+    display: flex;
+    align-items: center;
+    border-right: 1px solid var(--border2);
+  }
+
+  .fsp-content {
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--ink2);
+    line-height: 1.6;
+    background: var(--bg);
+  }
+
+  .fsp-content.target { color: var(--amber); font-family: var(--mono); font-size: 12px; }
+
+  .meta-flow {
+    display: grid;
+    grid-template-columns: 1fr 40px 1fr;
+    gap: 0;
+    align-items: center;
+    margin: 1.5rem 0;
+  }
+
+  .meta-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .meta-box .icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .meta-box h4 {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink3);
+    margin-bottom: 6px;
+  }
+
+  .meta-box p { font-size: 13px; color: var(--ink2); line-height: 1.5; }
+
+  .meta-arrow {
+    text-align: center;
+    color: var(--accent);
+    font-size: 20px;
+  }
+
+  .tag-pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin: 2px;
+  }
+
+  .tag-iter { background: var(--tag-iter-bg); color: var(--tag-iter-fg); }
+  .tag-few  { background: var(--tag-few-bg);  color: var(--tag-few-fg); }
+  .tag-cot  { background: var(--tag-cot-bg);  color: var(--tag-cot-fg); }
+  .tag-meta { background: var(--tag-meta-bg); color: var(--tag-meta-fg); }
+
+  .bonus-header {
+    background: var(--purple-dim);
+    border: 1px solid var(--purple-border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .bonus-icon {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--purple-dim);
+    border: 1px solid var(--purple-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .bonus-header h3 {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--purple);
+    margin-bottom: 4px;
+  }
+
+  .bonus-header p { font-size: 13px; color: var(--ink2); }
+
+  .final-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 2rem 0;
+  }
+
+  .final-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+  }
+
+  .final-card .tag { margin-bottom: 10px; display: block; }
+  .final-card p { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+
+  .divider { width: 40px; height: 1px; background: var(--accent); margin: 2rem 0; }
+  .section-sep { border: none; border-top: 1px solid var(--border2); }
+
+  #scroll-top {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    width: 40px; height: 40px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--ink2);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 99;
+  }
+  #scroll-top.visible { opacity: 1; transform: translateY(0); }
+  #scroll-top:hover { background: var(--surface3); color: var(--ink); }
+
+  @media (max-width: 600px) {
+    section { padding: 90px 1.25rem 60px; }
+    .final-grid { grid-template-columns: 1fr; }
+    .meta-flow { grid-template-columns: 1fr; }
+    .meta-arrow { transform: rotate(90deg); }
+    h1 { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav>
+  <span class="nav-brand">Sesión 1<span>· Avanzado</span></span>
+  <div class="nav-steps">
+    <div class="nav-dot active" data-section="0" title="Intro"></div>
+    <div class="nav-dot" data-section="1" title="Iteración"></div>
+    <div class="nav-dot" data-section="2" title="Few-shot"></div>
+    <div class="nav-dot" data-section="3" title="Chain of Thought"></div>
+    <div class="nav-dot" data-section="4" title="Meta-prompting"></div>
+    <div class="nav-dot" data-section="5" title="Cierre"></div>
+  </div>
+</nav>
+
+<!-- ======================== HERO ======================== -->
+<section id="s0">
+  <div class="reveal">
+    <div class="hero-label">Sesión 1 · Parte avanzada</div>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <h1>Más allá del<br>prompt <em>básico</em></h1>
+  </div>
+  <div class="reveal reveal-delay-2">
+    <p class="hero-intro">
+      Ya sabéis estructurar un prompt con sus cinco partes. Ahora toca entender cómo el modelo <em>razona</em>, cómo aprender con ejemplos, cómo refinar sin empezar de cero, y —el truco más potente— cómo hacer que el modelo se construya sus propias instrucciones.
+    </p>
+  </div>
+  <div class="reveal reveal-delay-3">
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-label">Técnicas</span>
+        <span class="meta-value">4 + bonus</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Nivel</span>
+        <span class="meta-value">Intermedio → avanzado</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Prerrequisito</span>
+        <span class="meta-value">Parte 1 completada</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== SECCIÓN 1: ITERACIÓN ======================== -->
+<section id="s1">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">1</span> Iteración en el mismo chat</div>
+    <h2>Un prompt no es una <em>sentencia</em></h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">
+      El error más común es abrir un chat nuevo cada vez que la respuesta no es perfecta. El modelo recuerda todo el contexto anterior dentro de la misma conversación. Eso es una herramienta, no un problema.
+    </p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="concept-grid">
+      <div class="concept-card">
+        <div class="concept-card-accent" style="background:var(--accent);"></div>
+        <h3 style="color:var(--accent);">Refinamiento de tono</h3>
+        <p>"Bien, pero hazlo más directo. Quita los adjetivos innecesarios."</p>
+      </div>
+      <div class="concept-card">
+        <div class="concept-card-accent" style="background:var(--green);"></div>
+        <h3 style="color:var(--green);">Añadir restricciones tardías</h3>
+        <p>"Ahora reescribe lo mismo pero sin mencionar fechas y en menos de 150 palabras."</p>
+      </div>
+      <div class="concept-card">
+        <div class="concept-card-accent" style="background:var(--amber);"></div>
+        <h3 style="color:var(--amber);">Pedir variantes</h3>
+        <p>"Dame tres versiones distintas de ese párrafo inicial, con registros diferentes."</p>
+      </div>
+      <div class="concept-card">
+        <div class="concept-card-accent" style="background:var(--purple);"></div>
+        <h3 style="color:var(--purple);">Cambio de destinatario</h3>
+        <p>"Adapta ahora esa explicación para un claustro de profesores, no para alumnos."</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="prompt-label">📤 Flujo de iteración real</div>
+    <div class="step-chain">
+      <div class="chain-step">
+        <div class="chain-left">
+          <div class="chain-num">1</div>
+          <div class="chain-line"></div>
+        </div>
+        <div class="chain-content">
+          <strong>Prompt inicial</strong>
+          <p>Explica qué es el aprendizaje por proyectos en educación.</p>
+        </div>
+      </div>
+      <div class="chain-step">
+        <div class="chain-left">
+          <div class="chain-num">2</div>
+          <div class="chain-line"></div>
+        </div>
+        <div class="chain-content">
+          <strong>Primera corrección de rumbo</strong>
+          <p>Demasiado teórico. Pon un ejemplo concreto con una asignatura de FP.</p>
+        </div>
+      </div>
+      <div class="chain-step">
+        <div class="chain-left">
+          <div class="chain-num">3</div>
+          <div class="chain-line"></div>
+        </div>
+        <div class="chain-content">
+          <strong>Restricción añadida a posteriori</strong>
+          <p>Ahora quita todo lo que suene a jerga pedagógica. Tiene que entenderse sin formación específica.</p>
+        </div>
+      </div>
+      <div class="chain-step">
+        <div class="chain-left">
+          <div class="chain-num">4</div>
+        </div>
+        <div class="chain-content">
+          <strong>Petición de variante</strong>
+          <p>Dame una versión más corta (máximo 100 palabras) para usar en una presentación.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-4">
+    <div class="takeaway-box">
+      <strong>Regla práctica:</strong> Usad chat nuevo solo cuando queréis empezar desde cero con un tema distinto. Dentro del mismo tema, seguid en el mismo hilo. El modelo lleva el historial; vosotros solo corregís el rumbo.
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== SECCIÓN 2: FEW-SHOT ======================== -->
+<section id="s2">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">2</span> Few-shot prompting</div>
+    <h2>Enseñar con <em>ejemplos</em></h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">
+      En lugar de describir qué queréis, mostráis al modelo dos o tres ejemplos del resultado que buscáis. El modelo infiere el patrón y lo aplica a vuestra pregunta real. Más fiable que cualquier descripción verbal cuando necesitáis consistencia de estilo.
+    </p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="prompt-label">📤 Estructura de un prompt few-shot</div>
+    <div class="few-shot-pair">
+      <div class="fsp-row">
+        <div class="fsp-label" style="color:var(--ink3);">Instrucción</div>
+        <div class="fsp-content">Transforma los siguientes objetivos de aprendizaje al nuevo formato. Aquí tienes ejemplos:</div>
+      </div>
+      <div class="fsp-row">
+        <div class="fsp-label" style="color:var(--green);">Ejemplo 1 · entrada</div>
+        <div class="fsp-content">El alumno comprenderá los conceptos básicos de programación orientada a objetos.</div>
+      </div>
+      <div class="fsp-row">
+        <div class="fsp-label" style="color:var(--accent);">Ejemplo 1 · salida</div>
+        <div class="fsp-content">Identificar y aplicar los pilares de la POO (herencia, encapsulación, polimorfismo) en un proyecto propio.</div>
+      </div>
+      <div class="fsp-row">
+        <div class="fsp-label" style="color:var(--green);">Ejemplo 2 · entrada</div>
+        <div class="fsp-content">El alumno conocerá las estructuras de datos más comunes.</div>
+      </div>
+      <div class="fsp-row">
+        <div class="fsp-label" style="color:var(--accent);">Ejemplo 2 · salida</div>
+        <div class="fsp-content">Seleccionar y justificar la estructura de datos adecuada (array, lista, mapa) para resolver un problema de gestión de datos real.</div>
+      </div>
+      <div class="fsp-row" style="border-top: 1px solid var(--amber-border);">
+        <div class="fsp-label" style="color:var(--amber);">Tu turno</div>
+        <div class="fsp-content target">El alumno sabrá diseñar interfaces de usuario para aplicaciones móviles.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pause-badge reveal reveal-delay-3">Pausa · Probadlo vosotros ahora</div>
+
+  <div class="reveal reveal-delay-3">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Copiad el prompt anterior tal cual en un chat nuevo. ¿Sigue el modelo el patrón de los ejemplos? Probad a poner un ejemplo que tenga un estilo muy marcado.</p>
+    <button class="show-btn" onclick="toggleResponse('r1', this)">
+      <span style="font-size:12px;">▶</span> Ver respuesta simulada
+    </button>
+    <div class="response-wrapper">
+      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-box" id="r1">
+		<p>Diseñar y prototipar interfaces de usuario para aplicaciones Android siguiendo principios de usabilidad y accesibilidad, evaluando las decisiones de diseño con usuarios reales.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-4">
+    <div class="takeaway-box">
+      <strong>Cuándo usar few-shot:</strong> cuando necesitáis que el modelo replique un estilo muy específico, un formato de documento que ya usáis en el centro, o una manera de formular que os ha costado trabajo definir. Los ejemplos son más precisos que las descripciones.
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== SECCIÓN 3: CHAIN OF THOUGHT ======================== -->
+<section id="s3">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">3</span> Chain of Thought</div>
+    <h2>Pedirle al modelo que <em>razone</em> en voz alta</h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">
+      Los modelos de lenguaje cometen menos errores cuando razonan paso a paso antes de dar una respuesta final. Los modelos más recientes (o1, Gemini Thinking, Claude 4.6+) ya lo hacen internamente sin que se lo pidáis. Pero pedirlo explícitamente sigue siendo útil: obtenéis el razonamiento visible en la respuesta, podéis leerlo, detectar dónde se equivoca el modelo y corregir el rumbo con precisión. Es la diferencia entre una caja negra y un proceso auditable.
+    </p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="concept-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="concept-card" style="border-color:rgba(232,68,68,0.2);">
+        <div class="concept-card-accent" style="background:#E84444;"></div>
+        <h3 style="color:#E84444;">Sin chain of thought</h3>
+        <p style="font-size:13px;">"¿Cuánto tiempo necesitaría un alumno con nivel bajo para aprender SQL desde cero?" → Respuesta directa, genérica, sin razonar las variables.</p>
+      </div>
+      <div class="concept-card" style="border-color:var(--green-border);">
+        <div class="concept-card-accent" style="background:var(--green);"></div>
+        <h3 style="color:var(--green);">Con chain of thought</h3>
+        <p style="font-size:13px;">Mismo prompt + "Razona primero los factores que influyen antes de dar una estimación" → El modelo explicita variables, luego concluye.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="prompt-label">📤 Prompt con Chain of Thought</div>
+    <div class="prompt-box">
+      <span class="hl-blue">[ROL]</span> Eres un coordinador de FP con experiencia en planificación curricular.<br><br>
+      <span class="hl-amber">[TAREA]</span> Necesito saber si es viable incluir una unidad didáctica de introducción a APIs REST en el módulo de PMDM de 2º DAM, dado que ya llevamos 18 semanas de curso y quedan 6.<br><br>
+      <span class="hl-new">[PROCESO]</span> <span class="hl-new">Antes de responder, razona explícitamente:<br>
+      1. Qué conocimientos previos necesita un alumno para abordar APIs REST<br>
+      2. Cuántas sesiones mínimas requeriría una introducción funcional<br>
+      3. Qué habría que sacrificar del temario restante<br>
+      Después de ese análisis, da tu valoración final.</span><span class="cursor"></span>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="prompt-label" style="margin-top:1.5rem;">Lo que genera el modelo antes de responder:</div>
+    <div class="step-chain">
+      <div class="chain-step">
+        <div class="chain-left">
+          <div class="chain-num" style="border-color:var(--amber-border);color:var(--amber);">→</div>
+          <div class="chain-line"></div>
+        </div>
+        <div class="chain-content">
+          <strong style="color:var(--amber);">Razonamiento paso 1</strong>
+          <div class="thought">Conocimientos previos necesarios: HTTP básico, JSON, manejo de excepciones en red, AsyncTask o Coroutines en Android. Si el grupo ya los tiene, el umbral baja considerablemente...</div>
+        </div>
+      </div>
+      <div class="chain-step">
+        <div class="chain-left">
+          <div class="chain-num" style="border-color:var(--amber-border);color:var(--amber);">→</div>
+          <div class="chain-line"></div>
+        </div>
+        <div class="chain-content">
+          <strong style="color:var(--amber);">Razonamiento paso 2</strong>
+          <div class="thought">Sesiones mínimas: 2 de teoría + configuración, 2 de práctica guiada con Retrofit o URLConnection, 1 de evaluación. Mínimo viable: 5 sesiones de 50 min...</div>
+        </div>
+      </div>
+      <div class="chain-step">
+        <div class="chain-left">
+          <div class="chain-num" style="border-color:var(--amber-border);color:var(--amber);">→</div>
+        </div>
+        <div class="chain-content">
+          <strong style="color:var(--amber);">Conclusión razonada</strong>
+          <div class="thought">Viable si se sacrifica la unidad de sensores (que tiene menor presencia en el examen de certificación) y se comprime la sesión de publicación en Play Store a una demo...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
+
+  <div class="reveal reveal-delay-4">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Adaptad el prompt a vuestro contexto real: una decisión curricular que tengáis pendiente. ¿El razonamiento del modelo os aporta algo que no habíais considerado?</p>
+    <button class="show-btn" onclick="toggleResponse('r3', this)">
+      <span style="font-size:12px;">▶</span> Ver respuesta simulada completa
+    </button>
+    <div class="response-wrapper">
+      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-box" id="r3">
+        <h4>Análisis previo</h4>
+        <p><strong>Conocimientos previos necesarios:</strong> Para abordar APIs REST con sentido, los alumnos necesitan tener claro el modelo cliente-servidor, el protocolo HTTP (métodos GET/POST/PUT/DELETE, códigos de respuesta), el formato JSON y cómo parsearlo, y alguna forma de ejecutar código asíncrono en Android (Coroutines o al menos AsyncTask). Si esos bloques están cubiertos, el salto no es grande.</p>
+        <p><strong>Sesiones mínimas para una introducción funcional:</strong> Con 6 semanas y asumiendo 3 sesiones semanales, tenéis 18 sesiones disponibles. Una introducción a APIs REST que sea realmente funcional (no solo teoría) necesita como mínimo: 2 sesiones de conceptos + Postman, 3 sesiones de implementación con Retrofit, 2 sesiones de práctica autónoma con una API pública, 1 sesión de evaluación. Total: 8 sesiones. Os sobran 10 para el resto del temario.</p>
+        <p><strong>Qué sacrificar:</strong> Si el temario restante incluye sensores, publicación en Play Store y testing, lo más prescindible sin afectar competencias clave es la parte de publicación (puede hacerse como demo en 30 minutos) y reducir sensores a los más usados (acelerómetro y GPS, el resto como lectura opcional).</p>
+        <h4>Valoración final</h4>
+        <p>Es viable. Las APIs REST tienen mucho más peso en el mercado laboral actual que los sensores avanzados, y 8 sesiones son suficientes para que los alumnos salgan con algo funcional. La clave es usar una API pública bien documentada (OpenWeatherMap, JSONPlaceholder) para no perder tiempo en problemas de autenticación.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-5">
+    <div class="takeaway-box">
+      <strong>Chain of Thought no es solo para preguntas técnicas.</strong> Funciona igual de bien para dilemas pedagógicos, evaluación de decisiones curriculares, diseño de rúbricas o análisis de situaciones de aula complejas. Pedid el razonamiento siempre que la respuesta directa os parezca demasiado simple para el problema.
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== SECCIÓN 4: META-PROMPTING ======================== -->
+<section id="s4">
+  <div class="reveal">
+    <div class="bonus-header">
+      <div class="bonus-icon">✦</div>
+      <div>
+        <h3>Bonus track</h3>
+        <p>Una extensión natural de todo lo anterior: en lugar de escribir el prompt vosotros, dejáis que el modelo lo construya.</p>
+      </div>
+    </div>
+    <div class="section-label"><span class="step-number" style="background:var(--purple);">4</span> Meta-prompting</div>
+    <h2>Hacer que el modelo<br><em>construya</em> sus instrucciones</h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">
+      El meta-prompting invierte la dinámica habitual: en lugar de vosotros escribir un prompt detallado, le pedís al modelo que genere el prompt óptimo para vuestra necesidad. O que critique el prompt que ya tenéis. O que diseñe la estructura de conversación completa para una tarea compleja.
+    </p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="meta-flow">
+      <div class="meta-box">
+        <span class="icon">🧑‍🏫</span>
+        <h4>Vosotros</h4>
+        <p>Describís el objetivo en lenguaje natural, sin preocuparos por la estructura</p>
+      </div>
+      <div class="meta-arrow">→</div>
+      <div class="meta-box" style="border-color:var(--purple-border);background:var(--purple-dim);">
+        <span class="icon">🤖</span>
+        <h4 style="color:var(--purple);">El modelo</h4>
+        <p>Genera el prompt estructurado, con todas sus partes, listo para usar</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1.25rem;">Tres formas de usar meta-prompting:</p>
+
+    <div class="prompt-wrapper" style="margin-bottom:1.5rem;">
+      <div class="prompt-label" style="color:var(--purple);">Modo 1 · Generar el prompt desde cero</div>
+      <div class="prompt-box">
+        <span class="hl-purple">Necesito un prompt para que un LLM me ayude a diseñar una rúbrica de evaluación para un proyecto de programación Android en 2º DAM. Los alumnos tienen nivel heterogéneo y quiero que la rúbrica distinga claramente entre quien resuelve el problema funcional y quien además aplica buenas prácticas.<br><br>
+        Genera el prompt completo que debería usar, con rol, contexto, tarea, formato y restricciones bien definidos.</span><span class="cursor"></span>
+      </div>
+    </div>
+
+    <div class="prompt-wrapper" style="margin-bottom:1.5rem;">
+      <div class="prompt-label" style="color:var(--purple);">Modo 2 · Criticar y mejorar un prompt existente</div>
+      <div class="prompt-box">
+        <span class="hl-purple">Aquí tienes un prompt que he escrito:<br><br>
+        "Hazme una actividad sobre bases de datos para mis alumnos de DAM."<br><br>
+        Analiza sus debilidades e identifica qué información falta para que el resultado sea útil. Luego reescríbelo mejorado.</span><span class="cursor"></span>
+      </div>
+    </div>
+
+    <div class="prompt-wrapper">
+      <div class="prompt-label" style="color:var(--purple);">Modo 3 · Diseñar una conversación completa</div>
+      <div class="prompt-box">
+        <span class="hl-purple">Quiero usar un LLM para preparar el material de una unidad didáctica sobre RecyclerView en Android. La unidad tiene que incluir explicación teórica, ejercicio guiado, ejercicio autónomo y criterios de evaluación.<br><br>
+        Diseña la secuencia de prompts que debería lanzar, en orden, para obtener cada parte. Indícame qué información necesito tener preparada antes de empezar.</span><span class="cursor"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
+
+  <div class="reveal reveal-delay-4">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Elegid el modo que más os resuene. Describid una necesidad real de vuestro módulo y dejad que el modelo construya el prompt. Luego usad ese prompt generado.</p>
+    <button class="show-btn" onclick="toggleResponse('r4', this)">
+      <span style="font-size:12px;">▶</span> Ver respuesta simulada (Modo 1)
+    </button>
+    <div class="response-wrapper">
+      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-box" id="r4" style="background:var(--purple-dim);border-color:var(--purple-border);">
+        <h4 style="color:var(--purple);">Prompt generado por el modelo</h4>
+        <p><strong style="color:var(--purple);">[ROL]</strong> Actúa como un evaluador experto en formación profesional de desarrollo de software, con experiencia en diseño de rúbricas para proyectos técnicos de nivel DAM.</p>
+        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[CONTEXTO]</strong> El grupo es de 2º DAM, con nivel muy heterogéneo: algunos alumnos resuelven los problemas funcionales sin dificultad, otros llegan justo. La asignatura es Programación Multimedia y Dispositivos Móviles (PMDM). El proyecto evalúa el desarrollo de una aplicación Android con RecyclerView, Room y navegación entre fragmentos.</p>
+        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[TAREA]</strong> Diseña una rúbrica de evaluación con 5 criterios. Cada criterio debe tener 4 niveles de desempeño (No alcanzado, Básico, Competente, Excelente) con descriptores concretos y observables, no vagos. Los criterios deben distinguir claramente entre quien entrega algo que funciona y quien además aplica arquitectura limpia, manejo de errores y buenas prácticas de código.</p>
+        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[FORMATO]</strong> Tabla con criterios en filas y niveles en columnas. Incluye la ponderación de cada criterio sobre 100. Añade una nota final con instrucciones breves para el evaluador.</p>
+        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[RESTRICCIONES]</strong> Sin tecnicismos pedagógicos. Los descriptores deben poder leerse en 10 segundos por criterio. No uses expresiones ambiguas como "demuestra comprensión" o "conoce los conceptos": todo debe ser observable directamente en el código o en la entrega.</p>
+        <p style="margin-top:1rem;font-size:13px;color:var(--ink2);">— El modelo ha construido un prompt completo, con las cinco partes, adaptado exactamente a vuestra situación. Ahora solo tenéis que lanzarlo.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-5">
+    <div class="takeaway-box" style="border-left-color:var(--purple);background:var(--purple-dim);border-color:var(--purple-border);">
+      <strong style="color:var(--purple);">Por qué vale la pena:</strong> os libera del cuello de botella de saber formular bien desde el principio. Describís el problema en vuestro lenguaje, el modelo lo traduce a instrucciones estructuradas, y vosotros evaluáis si el resultado tiene sentido. Especialmente útil cuando no sabéis por dónde empezar o cuando necesitáis un flujo complejo con todas las partes.
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== CIERRE ======================== -->
+<section id="s5">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">5</span> Cierre</div>
+    <h2>El mapa completo</h2>
+  </div>
+
+  <div class="reveal reveal-delay-1">
+    <div class="final-grid">
+      <div class="final-card">
+        <span class="tag tag-pill tag-iter">Iteración</span>
+        <p>Misma conversación, correcciones incrementales. No empecéis de cero salvo que cambies el tema completamente.</p>
+      </div>
+      <div class="final-card">
+        <span class="tag tag-pill tag-few">Few-shot</span>
+        <p>Dos o tres ejemplos del resultado que buscáis. Más preciso que cualquier descripción cuando necesitáis consistencia de estilo.</p>
+      </div>
+      <div class="final-card">
+        <span class="tag tag-pill tag-cot">Chain of Thought</span>
+        <p>Pedid el razonamiento explícito antes de la respuesta. Menos errores, más transparencia, más fácil de detectar cuándo el modelo se equivoca.</p>
+      </div>
+      <div class="final-card">
+        <span class="tag tag-pill tag-meta">Meta-prompting</span>
+        <p>Describid el objetivo, dejad que el modelo construya el prompt. Ideal cuando no sabéis por dónde empezar o cuando necesitáis un flujo complejo.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="takeaway-box">
+      <strong>La combinación ganadora para docentes:</strong> meta-prompting para diseñar el prompt inicial → few-shot para fijar el estilo → chain of thought para decisiones complejas → iteración para afinar. No hace falta usar las cuatro siempre. Hace falta saber cuál toca.
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="divider" style="background:var(--accent);"></div>
+    <p style="font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:0.06em;">
+      Sesión 1 completada · Siguiente: Gemini CLI y agentes de código
+    </p>
+  </div>
+</section>
+
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Volver arriba">↑</button>
+
+<script>
+const progressBar = document.getElementById('progress-bar');
+function updateProgress() {
+  const pct = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+  progressBar.style.width = Math.min(pct, 100) + '%';
+}
+
+const scrollTopBtn = document.getElementById('scroll-top');
+function updateScrollTop() {
+  scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
+}
+
+const sections = ['s0','s1','s2','s3','s4','s5'];
+const dots = document.querySelectorAll('.nav-dot');
+
+function updateNav() {
+  let current = 0;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.5) current = i;
+  });
+  dots.forEach((dot, i) => {
+    dot.classList.remove('active','visited');
+    if (i === current) dot.classList.add('active');
+    else if (i < current) dot.classList.add('visited');
+  });
+}
+
+dots.forEach((dot, i) => {
+  dot.addEventListener('click', () => {
+    document.getElementById(sections[i])?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+function toggleResponse(id, btn) {
+  const box = document.getElementById(id);
+  const opening = !box.classList.contains('open');
+  box.classList.toggle('open');
+  btn.innerHTML = opening
+    ? '<span style="font-size:12px;">▼</span> Ocultar respuesta'
+    : '<span style="font-size:12px;">▶</span> Ver respuesta simulada';
+}
+
+window.addEventListener('scroll', () => { updateProgress(); updateNav(); updateScrollTop(); }, { passive: true });
+updateProgress(); updateNav();
+
+setTimeout(() => {
+  document.querySelectorAll('#s0 .reveal').forEach(el => el.classList.add('visible'));
+}, 100);
+</script>
+</body>
+</html>
