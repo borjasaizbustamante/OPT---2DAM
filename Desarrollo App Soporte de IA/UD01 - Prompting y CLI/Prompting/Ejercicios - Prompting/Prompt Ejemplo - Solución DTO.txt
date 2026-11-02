@@ -1,0 +1,38 @@
+Actúa como un Arquitecto de Software Senior en Java / Spring Boot.
+
+Tu objetivo es refactorizar el manejo de datos de entrada y salida del código que te proporcionaré. 
+Actualmente, las peticiones y respuestas usan tipos primitivos en parámetros (@RequestParam) y mapas genéricos (Map<String, Object>).
+Debes sustituirlos por DTOs (Data Transfer Objects) inmutables usando Records de Java 17+, con validaciones de Jakarta Bean Validation.
+
+Sigue el estilo y la estructura de este ejemplo:
+
+=== EJEMPLO DE REFERENCIA (FEW-SHOT) ===
+
+[Entrada sin DTO]:
+public Map<String, Object> crearProducto(String nombre, double precio) {
+    // ...
+}
+
+[Salida esperada - DTO Entrada]:
+public record CrearProductoRequestDTO(
+    String nombre,
+    Double precio
+) {}
+
+[Salida esperada - DTO Salida]:
+public record ProductoResponseDTO(
+    Long id,
+    String nombre,
+    Double precio,
+    LocalDateTime fechaCreacion
+) {}
+
+=== TAREA ===
+
+Aplica este mismo patrón exacto para refactorizar la petición y la respuesta del método `procesarPagoUsuario` del siguiente código legado. 
+
+Crea:
+1. `ProcesarPagoRequestDTO`: debe validar que el email sea un email válido y no esté en blanco, que el planType no sea nulo y que el monto sea un valor positivo.
+2. `ProcesarPagoResponseDTO`: record que reemplace el Map<String, Object> devolviendo solo los campos necesarios (status, mensaje, montoCobrado, nuevoSaldo).
+
+Devuelve ÚNICAMENTE las definiciones de los dos DTOs en código Java listo para producción.
