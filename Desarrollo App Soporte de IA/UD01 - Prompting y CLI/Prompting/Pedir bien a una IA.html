@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sesión 1 · El arte del prompt</title>
+<title>Sesión 1 · Pedir bien a una IA</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -28,6 +28,29 @@
     --radius: 4px;
     --radius-lg: 10px;
     --shadow: 0 2px 8px rgba(26,25,22,0.08);
+    --code-bg: #1A1916;
+    --code-fg: #E8E4DC;
+  }
+
+  [data-theme="dark"] {
+    --bg: #17161A;
+    --surface: #211F26;
+    --surface2: #2A2830;
+    --ink: #E8E4DC;
+    --ink2: #A8A49C;
+    --ink3: #6A6760;
+    --accent: #E86030;
+    --accent2: #E8A87C;
+    --accent-light: #2A1A10;
+    --gold: #C8A63E;
+    --gold-light: #241E0A;
+    --border: rgba(232,228,220,0.10);
+    --border2: rgba(232,228,220,0.05);
+    --green: #4A9B5A;
+    --green-light: #0E1F12;
+    --shadow: 0 2px 8px rgba(0,0,0,0.30);
+    --code-bg: #0E0D0B;
+    --code-fg: #E8E4DC;
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,6 +64,7 @@
     font-size: 16px;
     line-height: 1.7;
     overflow-x: hidden;
+    transition: background 0.3s ease, color 0.3s ease;
   }
 
   /* PROGRESS BAR */
@@ -67,6 +91,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    transition: background 0.3s ease;
+  }
+
+  [data-theme="dark"] nav {
+    background: rgba(23,22,26,0.92);
   }
 
   .nav-brand {
@@ -318,8 +347,8 @@
   }
 
   .prompt-box {
-    background: var(--ink);
-    color: #E8E4DC;
+    background: var(--code-bg);
+    color: var(--code-fg);
     border-radius: var(--radius-lg);
     padding: 1.25rem 1.5rem;
     font-family: var(--mono);
@@ -411,7 +440,7 @@
   }
 
   .response-box.open {
-    max-height: 1200px;
+    max-height: 1800px;
     opacity: 1;
   }
 
@@ -720,6 +749,48 @@
     line-height: 1.6;
   }
 
+  /* DARK MODE SWITCH */
+  .theme-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .theme-switch-track {
+    position: relative;
+    width: 36px; height: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+
+  .theme-switch-track:hover {
+    border-color: var(--ink3);
+  }
+
+  .theme-switch-thumb {
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--ink3);
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+
+  [data-theme="dark"] .theme-switch-thumb {
+    transform: translateX(16px);
+    background: var(--accent);
+  }
+
+  .theme-switch-icon {
+    font-size: 13px;
+    line-height: 1;
+    user-select: none;
+  }
+
   /* MOBILE */
   @media (max-width: 600px) {
     section { padding: 90px 1.25rem 60px; }
@@ -730,6 +801,11 @@
 </style>
 </head>
 <body>
+<style>
+  .response-box table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 0.5rem 0; }
+  .response-box th, .response-box td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(42,107,58,0.2); vertical-align: top; }
+  .response-box th { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); font-weight: 500; }
+</style>
 
 <div id="progress-bar"></div>
 
@@ -738,25 +814,33 @@
   <div class="nav-steps">
     <div class="nav-dot active" data-section="0" title="Intro"></div>
     <div class="nav-dot" data-section="1" title="¿Qué es un prompt?"></div>
-    <div class="nav-dot" data-section="2" title="Prompt 1"></div>
-    <div class="nav-dot" data-section="3" title="Prompt 2: Rol"></div>
-    <div class="nav-dot" data-section="4" title="Prompt 3: Formato"></div>
-    <div class="nav-dot" data-section="5" title="Prompt 4: Restricciones"></div>
-    <div class="nav-dot" data-section="6" title="Cierre"></div>
+    <div class="nav-dot" data-section="2" title="Prompt 1: Tarea"></div>
+    <div class="nav-dot" data-section="3" title="Prompt 2: Contexto"></div>
+    <div class="nav-dot" data-section="4" title="Prompt 3: Rol"></div>
+    <div class="nav-dot" data-section="5" title="Prompt 4: Formato"></div>
+    <div class="nav-dot" data-section="6" title="Prompt 5: Restricciones"></div>
+    <div class="nav-dot" data-section="7" title="Cierre"></div>
+  </div>
+  <div class="theme-switch" title="Cambiar tema" onclick="toggleTheme()">
+    <span class="theme-switch-icon">☀️</span>
+    <div class="theme-switch-track">
+      <div class="theme-switch-thumb"></div>
+    </div>
+    <span class="theme-switch-icon">🌙</span>
   </div>
 </nav>
 
 <!-- ======================== SECCIÓN 0: HERO ======================== -->
 <section id="s0">
   <div class="reveal">
-    <div class="hero-label">Formación docente · IA aplicada</div>
+    <div class="hero-label">Sesión 1 · Prompting</div>
   </div>
   <div class="reveal reveal-delay-1">
-    <h1>El arte de<br>hablar con <em>máquinas</em></h1>
+    <h1>Pedir <em>bien</em><br>a una IA</h1>
   </div>
   <div class="reveal reveal-delay-2">
     <p class="hero-intro">
-      Los modelos de lenguaje son herramientas extraordinariamente potentes. Lo que los limita, casi siempre, no es su capacidad: somos nosotros. Esta sesión trata de aprender a pedir bien.
+      Un modelo de lenguaje responde a lo que le pides, no a lo que tienes en la cabeza. Esta sesión trata de que ambas cosas se parezcan. No lo arregla todo: los modelos también se equivocan, y lo que dicen hay que comprobarlo.
     </p>
   </div>
   <div class="reveal reveal-delay-3">
@@ -792,7 +876,7 @@
   </div>
   <div class="reveal reveal-delay-1">
     <p class="section-intro">
-      Un prompt no es "lo que le escribes al chat". Es la instrucción completa que recibe el modelo: incluye contexto, rol, formato esperado y restricciones. La mayoría de la gente solo usa el 20% de lo que puede expresar.
+      Un prompt no es "lo que le escribes al chat". Es todo lo que recibe el modelo: la tarea, lo que le cuentas de tu situación, el formato que esperas y los límites que le pones. Lo que no dices, el modelo lo rellena con lo más habitual. Y lo más habitual casi nunca es lo que necesitas.
     </p>
   </div>
 
@@ -801,12 +885,12 @@
       <div class="anatomy-card">
         <div class="anatomy-card-accent" style="background:#C4470A;"></div>
         <h3 style="color:#C4470A;">Rol</h3>
-        <p>¿Quién debe ser el modelo? Un experto, un docente, un crítico, un abogado del diablo...</p>
+        <p>¿Desde qué punto de vista responde? Un entrevistador, un crítico, un compañero con más experiencia...</p>
       </div>
       <div class="anatomy-card">
         <div class="anatomy-card-accent" style="background:#2A6B3A;"></div>
         <h3 style="color:#2A6B3A;">Contexto</h3>
-        <p>¿Para quién es la respuesta? ¿Qué sabe (o no sabe) el receptor? ¿Qué situación hay detrás?</p>
+        <p>¿Quién eres? ¿Qué tienes y qué te falta? ¿Qué situación hay detrás? Es la pieza que más pesa.</p>
       </div>
       <div class="anatomy-card">
         <div class="anatomy-card-accent" style="background:#B8962E;"></div>
@@ -816,19 +900,19 @@
       <div class="anatomy-card">
         <div class="anatomy-card-accent" style="background:#5B4A9E;"></div>
         <h3 style="color:#5B4A9E;">Formato</h3>
-        <p>¿Cómo debe estar organizada la respuesta? Longitud, estructura, uso de listas, párrafos, tablas...</p>
+        <p>¿Cómo debe estar organizada la respuesta? Longitud, estructura, listas, párrafos, tablas...</p>
       </div>
       <div class="anatomy-card">
         <div class="anatomy-card-accent" style="background:#8A8780;"></div>
         <h3 style="color:#4A4843;">Restricciones</h3>
-        <p>Lo que el modelo NO debe hacer. Evitar tecnicismos, no usar un idioma, no exceder X palabras...</p>
+        <p>Los límites. Qué evitar, cuánto como máximo, qué no hacer por ti.</p>
       </div>
     </div>
   </div>
 
   <div class="reveal reveal-delay-3">
     <div class="takeaway-box">
-      <strong>Punto clave:</strong> Ningún prompt necesita las cinco partes siempre. Pero saber que existen te permite tomar decisiones conscientes sobre qué incluir y qué omitir.
+      <strong>Punto clave:</strong> Ningún prompt necesita las cinco partes siempre. Tarea y contexto son lo esencial; rol, formato y restricciones afinan. Saber que existen os permite decidir qué incluir y qué omitir.
     </div>
   </div>
 
@@ -859,8 +943,14 @@
   </div>
   <div class="reveal reveal-delay-1">
     <p class="section-intro">
-      Empezamos por lo más simple. Sin rol, sin contexto, sin formato. Solo una pregunta directa. El modelo decide el resto: qué incluir, cómo estructurarlo, con qué profundidad responder.
+      Empezamos por lo más simple. Sin rol, sin contexto, sin formato. Solo una petición directa. El modelo decide el resto: qué incluir, cómo estructurarlo, con qué profundidad responder.
     </p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="takeaway-box" style="margin-top:0;">
+      <strong>El caso de toda la sesión:</strong> acabáis de titularos en DAM y tenéis una entrevista la semana que viene para vuestro primer puesto como desarrolladores junior. Vais a usar una IA para prepararla. Será el mismo caso en las cinco pruebas, para que lo único que cambie sea el prompt.
+    </div>
   </div>
 
   <div class="reveal reveal-delay-2">
@@ -882,7 +972,7 @@
     <div class="prompt-wrapper">
       <div class="prompt-label">📤 Prompt enviado al modelo</div>
       <div class="prompt-box">
-        ¿Qué es el Quijote de la Mancha?<span class="cursor"></span>
+        Ayúdame a preparar una entrevista de trabajo.<span class="cursor"></span>
       </div>
     </div>
   </div>
@@ -890,58 +980,71 @@
   <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
 
   <div class="reveal reveal-delay-4">
-    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Abrid un chat nuevo. Escribid exactamente ese prompt. ¿Qué os da? ¿Cuánto texto? ¿Qué estructura elige el modelo por defecto?</p>
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Abrid un chat nuevo. Escribid exactamente ese prompt. ¿Qué os da? ¿Cuánto texto? ¿Qué estructura elige el modelo por defecto? ¿Hay algo en la respuesta que sea específico para vosotros?</p>
 
     <button class="show-btn" onclick="toggleResponse('r1', this)">
-      <span class="arrow">▶</span> Ver respuesta simulada
+      <span class="arrow">▶</span> Ver ejemplo ilustrativo
     </button>
 
     <div class="response-wrapper">
-      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-label">Ejemplo ilustrativo · el vuestro será distinto</div>
       <div class="response-box" id="r1">
-        <h4>El ingenioso hidalgo don Quijote de la Mancha</h4>
-        <p><em>Don Quijote de la Mancha</em> es una novela escrita por Miguel de Cervantes Saavedra, publicada en dos partes: la primera en 1605 y la segunda en 1615. Está considerada universalmente como una de las obras más importantes de la literatura en lengua española y una de las grandes novelas de la historia de la literatura occidental.</p>
-        <h4>La trama</h4>
-        <p>El libro narra las aventuras de Alonso Quijano, un hidalgo manchego de mediana edad que, enloquecido por la lectura excesiva de libros de caballerías, decide convertirse en caballero andante bajo el nombre de don Quijote de la Mancha. Acompañado de su fiel escudero Sancho Panza, un labrador de buen sentido común, sale al mundo a deshacer entuertos y buscar aventuras, a menudo confundiendo la realidad con su imaginación desbocada —el episodio más famoso es su batalla contra los molinos de viento, a los que toma por gigantes.</p>
-        <h4>Importancia literaria</h4>
-        <p>La obra está considerada la primera novela moderna en el sentido pleno del término. Cervantes inauguró recursos narrativos que siglos después seguirían siendo fundamentales: la ironía metanarrativa, el narrador poco fiable, los personajes con psicología compleja y la reflexión sobre la propia ficción.</p>
-        <h4>Legado</h4>
-        <p>Ha sido traducida a más de 140 idiomas y es, tras la Biblia, el libro más editado de la historia. Su influencia abarca la filosofía, la psicología (el "quijotismo" como rasgo de carácter) y toda la literatura occidental posterior.</p>
+        <h4>Cómo preparar una entrevista de trabajo</h4>
+        <p><strong>Antes de la entrevista</strong></p>
+        <ul>
+          <li>Investiga la empresa y el puesto al que aspiras.</li>
+          <li>Revisa tu currículum y prepara ejemplos de tus logros.</li>
+          <li>Prepara preguntas para el entrevistador.</li>
+        </ul>
+        <p><strong>Preguntas frecuentes</strong></p>
+        <ul>
+          <li>"Háblame de ti."</li>
+          <li>"¿Cuáles son tus puntos fuertes y débiles?"</li>
+          <li>"¿Por qué quieres trabajar aquí?"</li>
+          <li>"¿Dónde te ves dentro de cinco años?"</li>
+        </ul>
+        <p><strong>Durante la entrevista</strong></p>
+        <ul>
+          <li>Llega con tiempo, cuida el lenguaje corporal y escucha con atención.</li>
+        </ul>
+        <p><strong>Después</strong></p>
+        <ul>
+          <li>Envía un mensaje de agradecimiento.</li>
+        </ul>
       </div>
     </div>
   </div>
 
   <div class="reveal reveal-delay-5">
     <div class="takeaway-box" style="margin-top:2rem;">
-      <strong>Observad:</strong> Sin instrucciones, el modelo elige por defecto respuestas largas, con subtítulos, enciclopédicas. Eso puede ser útil o completamente inútil según para qué lo necesitéis.
+      <strong>Observad:</strong> sin instrucciones, el modelo da una respuesta larga, estructurada y válida para cualquiera. Y lo que vale para cualquiera, a ti te sirve poco.
     </div>
   </div>
 </section>
 
 <hr class="section-sep">
 
-<!-- ======================== SECCIÓN 3: PROMPT 2 - ROL ======================== -->
+<!-- ======================== SECCIÓN 3: PROMPT 2 - CONTEXTO ======================== -->
 <section id="s3">
   <div class="reveal">
-    <div class="section-label"><span class="step-number">3</span> Prompt 2 · Añadimos Rol + Contexto</div>
-    <h2>Darle un papel cambia todo</h2>
+    <div class="section-label"><span class="step-number">3</span> Prompt 2 · Añadimos Contexto</div>
+    <h2>El modelo no sabe quién eres</h2>
   </div>
   <div class="reveal reveal-delay-1">
     <p class="section-intro">
-      El mismo tema, pero ahora le decimos quién debe ser el modelo y para quién habla. El rol activa un marco de referencia distinto: vocabulario, profundidad, enfoque pedagógico. El contexto afina el objetivo.
+      Misma tarea, pero ahora le contamos nuestra situación: qué tenemos, qué nos falta y qué nos cuesta. Añadimos solo el contexto, sin rol, para ver qué aporta por sí mismo.
     </p>
   </div>
 
   <div class="reveal reveal-delay-2">
     <div class="parts-evolution">
       <div class="part-row">
-        <span class="part-pill tag-rol" style="border:1px solid rgba(196,71,10,0.3);">✦ Rol</span>
         <span class="part-pill tag-ctx" style="border:1px solid rgba(42,107,58,0.3);">✦ Contexto</span>
         <span class="part-pill" style="background:rgba(184,150,46,0.15);color:#8A6A10;border:1px solid rgba(184,150,46,0.3);">✓ Tarea</span>
-        <span style="font-size:13px;color:var(--ink2);">Añadimos dos partes nuevas — en un chat nuevo</span>
+        <span style="font-size:13px;color:var(--ink2);">Añadimos una parte nueva — en un chat nuevo</span>
       </div>
       <div style="margin-top:0.75rem;padding:0.75rem 1rem;background:var(--gold-light);border:1px solid rgba(184,150,46,0.3);border-radius:var(--radius);font-size:13px;color:var(--ink2);line-height:1.6;">
-        <strong style="color:var(--ink);">¿Por qué chat nuevo?</strong> El modelo acumula todo lo que habéis escrito en la conversación. Si lanzáis el nuevo prompt en el mismo chat, el contexto anterior contamina la respuesta: el modelo ya «sabe» el tema y puede ignorar o mezclar vuestras nuevas instrucciones. Para ver el efecto real del rol y el contexto, necesitáis partir de cero.
+        <strong style="color:var(--ink);">¿Por qué chat nuevo?</strong> El modelo ve todo lo que habéis escrito en la conversación. Si lanzáis el nuevo prompt en el mismo chat, lo anterior contamina la respuesta y no sabréis qué efecto es de qué. Además, algunos asistentes tienen memoria entre chats: si la tenéis activada, desactivadla o usad un chat temporal para esta práctica.
       </div>
     </div>
   </div>
@@ -950,9 +1053,8 @@
     <div class="prompt-wrapper">
       <div class="prompt-label">📤 Prompt enviado al modelo (chat nuevo)</div>
       <div class="prompt-box">
-        <span class="highlight-part">[ROL] Actúa como un profesor de Lengua y Literatura de 3º de la ESO.</span><br><br>
-        <span class="highlight-new">[CONTEXTO] Tus alumnos tienen 14-15 años y acaban de mencionar el Quijote en clase por primera vez.</span><br><br>
-        [TAREA] Explícales qué es el Quijote de la Mancha.<span class="cursor"></span>
+        <span class="highlight-new">[CONTEXTO] Acabo de titularme en Desarrollo de Aplicaciones Multiplataforma. No tengo experiencia laboral, solo las prácticas del ciclo y el proyecto final. Tengo una entrevista la semana que viene para mi primer puesto como desarrollador junior en una empresa de software. Me cuesta hablar de mis logros sin sonar presumido.</span><br><br>
+        [TAREA] Ayúdame a preparar la entrevista.<span class="cursor"></span>
       </div>
     </div>
   </div>
@@ -960,12 +1062,12 @@
   <div class="reveal reveal-delay-3">
     <div class="compare-grid">
       <div class="compare-card">
-        <h4>Sin rol · respuesta por defecto</h4>
-        <p style="font-size:13px;color:var(--ink2);line-height:1.7;">Enciclopédica. Subtítulos formales. Datos literarios técnicos. Podría salir de la Wikipedia. Sin destinatario claro.</p>
+        <h4>Sin contexto · respuesta por defecto</h4>
+        <p style="font-size:13px;color:var(--ink2);line-height:1.7;">Consejos para cualquiera: investiga la empresa, llega puntual, prepara preguntas. Nada sobre ser junior ni sobre no tener experiencia.</p>
       </div>
       <div class="compare-card" style="border-color:rgba(42,107,58,0.25);background:var(--green-light);">
-        <h4 style="color:var(--green);">Con rol + contexto · qué esperamos</h4>
-        <p style="font-size:13px;color:var(--ink2);line-height:1.7;">Lenguaje accesible. Analogías cercanas a adolescentes. Menos datos, más enganches narrativos. Tono cercano.</p>
+        <h4 style="color:var(--green);">Con contexto · qué esperamos</h4>
+        <p style="font-size:13px;color:var(--ink2);line-height:1.7;">Parte de vuestra situación. Usa las prácticas y el proyecto final como material. Trata el problema de hablar de logros.</p>
       </div>
     </div>
   </div>
@@ -973,43 +1075,126 @@
   <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
 
   <div class="reveal reveal-delay-4">
-    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Chat nuevo. ¿Cambia el tono? ¿La estructura? ¿El vocabulario? Comparad con la respuesta anterior.</p>
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Chat nuevo. Cambiad el contexto por el vuestro real, o inventad uno distinto (por ejemplo, alguien que ya tuvo un trabajo). ¿Qué parte de la respuesta cambia? ¿Qué sigue igual?</p>
     <button class="show-btn" onclick="toggleResponse('r2', this)">
-      <span class="arrow">▶</span> Ver respuesta simulada
+      <span class="arrow">▶</span> Ver ejemplo ilustrativo
     </button>
     <div class="response-wrapper">
-      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-label">Ejemplo ilustrativo · el vuestro será distinto</div>
       <div class="response-box" id="r2">
-        <p>Muy bien, vamos a esto. ¿Alguno ha escuchado hablar de don Quijote? Ese señor que se peleó con unos molinos de viento pensando que eran gigantes. Pues sí, ese mismo.</p>
-        <p>El Quijote es un libro que escribió Miguel de Cervantes hace más de 400 años, en 1605. Pero no os asustéis por la fecha: sigue siendo uno de los libros más leídos del mundo, y eso tiene una razón.</p>
-        <h4>¿De qué va?</h4>
-        <p>El protagonista es Alonso Quijano, un señor mayor que está tan obsesionado con los libros de aventuras de su época —como vosotros podríais estarlo con una saga de fantasía— que acaba creyéndose que él mismo es un héroe. Se inventa un nombre, don Quijote de la Mancha, busca un compañero de viaje (Sancho Panza, un tipo con los pies en la tierra) y se lanza a "vivir aventuras".</p>
-        <p>El problema es que sus aventuras son, casi siempre, malentendidos ridículos. Ve molinos de viento y cree que son gigantes. Ve una venta de camino y cree que es un castillo.</p>
-        <h4>¿Y por qué importa?</h4>
-        <p>Porque Cervantes no estaba contando una historia de caballeros: estaba hablando de la diferencia entre cómo vemos el mundo y cómo es en realidad. De creer tanto en algo que te ciega. Y eso, cuatro siglos después, sigue siendo muy actual.</p>
-        <p>La semana que viene os traigo algunos fragmentos. Prometo que no son tan difíciles como parecen.</p>
+        <p>No tener experiencia laboral es normal en un perfil junior. Lo que suelen evaluar en estos casos es cómo piensas y cómo trabajas, no una trayectoria que aún no puedes tener.</p>
+        <h4>Qué material tienes</h4>
+        <p>Las prácticas y el proyecto final son tu experiencia. Prepara dos historias: qué problema había, qué decidiste tú, qué resultado tuvo y qué harías distinto.</p>
+        <h4>Cómo hablar de tus logros sin sonar presumido</h4>
+        <p>Cuenta hechos y decisiones en lugar de adjetivos. "Implementé la pantalla de informes" suena mejor que "soy muy resolutivo". Usa "yo" para lo tuyo y "nosotros" para lo del equipo, dejando claro qué parte fue tuya.</p>
+        <h4>Preguntas que te pueden hacer</h4>
+        <ul>
+          <li>Háblame de ti.</li>
+          <li>Cuéntame un proyecto del que estés orgulloso.</li>
+          <li>¿Cómo aprendes algo que no conoces?</li>
+          <li>Cuéntame un problema que tuvieras en un trabajo en equipo.</li>
+        </ul>
+        <h4>Con los nervios</h4>
+        <p>Ensaya en voz alta las dos historias. Mejor que memorizar un texto.</p>
       </div>
     </div>
   </div>
 
   <div class="reveal reveal-delay-5">
     <div class="takeaway-box" style="margin-top:2rem;">
-      <strong>El rol no es decorativo.</strong> Activa una "voz" distinta en el modelo. El mismo conocimiento, presentado de forma radicalmente diferente según a quién va dirigido.
+      <strong>El contexto hace casi todo el trabajo.</strong> El modelo no sabe quién eres, qué te falta ni qué necesitas. Todo lo que no digas, lo sustituye por lo más habitual.
     </div>
   </div>
 </section>
 
 <hr class="section-sep">
 
-<!-- ======================== SECCIÓN 4: PROMPT 3 - FORMATO ======================== -->
+<!-- ======================== SECCIÓN 4: PROMPT 3 - ROL ======================== -->
 <section id="s4">
   <div class="reveal">
-    <div class="section-label"><span class="step-number">4</span> Prompt 3 · Añadimos Formato</div>
+    <div class="section-label"><span class="step-number">4</span> Prompt 3 · Añadimos Rol</div>
+    <h2>El rol cambia el punto de vista</h2>
+  </div>
+  <div class="reveal reveal-delay-1">
+    <p class="section-intro">
+      Ahora añadimos el rol, y lo hacemos por separado a propósito para ver qué aporta. Un rol cambia el punto de vista y la voz con que responde el modelo. No le da conocimientos que no tuviera.
+    </p>
+  </div>
+
+  <div class="reveal reveal-delay-2">
+    <div class="parts-evolution">
+      <div class="part-row">
+        <span class="part-pill tag-rol" style="border:1px solid rgba(196,71,10,0.3);">✦ Rol</span>
+        <span class="part-pill tag-ctx" style="border:1px solid rgba(42,107,58,0.3);">✓ Contexto</span>
+        <span class="part-pill" style="background:rgba(184,150,46,0.15);color:#8A6A10;border:1px solid rgba(184,150,46,0.3);">✓ Tarea</span>
+        <span style="font-size:13px;color:var(--ink2);">Chat nuevo, mismo contexto que antes</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="prompt-wrapper">
+      <div class="prompt-label">📤 Prompt enviado al modelo (chat nuevo)</div>
+      <div class="prompt-box">
+        <span class="highlight-new">[ROL] Actúa como un responsable de selección de una empresa de software de unas 60 personas, acostumbrado a entrevistar a recién titulados.</span><br><br>
+        <span class="highlight-part">[CONTEXTO] Acabo de titularme en Desarrollo de Aplicaciones Multiplataforma. No tengo experiencia laboral, solo las prácticas del ciclo y el proyecto final. Tengo una entrevista la semana que viene para mi primer puesto como desarrollador junior en una empresa de software. Me cuesta hablar de mis logros sin sonar presumido.</span><br><br>
+        [TAREA] Ayúdame a preparar la entrevista.<span class="cursor"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h4>Solo contexto · prompt anterior</h4>
+        <p style="font-size:13px;color:var(--ink2);line-height:1.7;">Consejos neutros dirigidos a ti: material que tienes, cómo contarlo, preguntas posibles.</p>
+      </div>
+      <div class="compare-card" style="border-color:rgba(42,107,58,0.25);background:var(--green-light);">
+        <h4 style="color:var(--green);">Contexto + rol · qué esperamos</h4>
+        <p style="font-size:13px;color:var(--ink2);line-height:1.7;">Mismo fondo, otra voz: habla desde el otro lado de la mesa y explica qué miran y qué les hace dudar.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
+
+  <div class="reveal reveal-delay-4">
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Chat nuevo. Comparad con la respuesta anterior: ¿qué es contenido nuevo y qué es solo voz distinta? Experimento extra, en otro chat nuevo: probad el rol <em>sin</em> contexto (solo rol + tarea). ¿Cuánto os sirve?</p>
+    <button class="show-btn" onclick="toggleResponse('r3', this)">
+      <span class="arrow">▶</span> Ver ejemplo ilustrativo
+    </button>
+    <div class="response-wrapper">
+      <div class="response-label">Ejemplo ilustrativo · el vuestro será distinto</div>
+      <div class="response-box" id="r3">
+        <p>Hablo desde mi lado de la mesa. En un perfil junior no espero que lo sepas todo. Busco tres cosas: que entiendas lo que has hecho, que sepas decir cuándo no sabes algo y que se te pueda explicar una cosa una sola vez.</p>
+        <h4>Lo que me hace dudar</h4>
+        <p>Respuestas memorizadas, culpar al equipo anterior de lo que salió mal y no haber mirado qué hace la empresa.</p>
+        <h4>Lo que me gusta oír</h4>
+        <p>Decisiones concretas ("opté por esto porque...") y alguna cosa que cambiarías de tu proyecto final. Eso demuestra criterio mejor que una lista de tecnologías.</p>
+        <h4>Mi consejo práctico</h4>
+        <p>Elige dos cosas de tu proyecto final y prepárate para que te pregunte por qué las hiciste así.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-5">
+    <div class="takeaway-box" style="margin-top:2rem;">
+      <strong>El rol es voz y punto de vista, no información nueva.</strong> Lo que "dice el reclutador" es un conjunto de generalidades plausibles, no cómo decide la empresa donde vais a entrevistar. Útil para ensayar, no para dar por cierto.
+    </div>
+  </div>
+</section>
+
+<hr class="section-sep">
+
+<!-- ======================== SECCIÓN 5: PROMPT 4 - FORMATO ======================== -->
+<section id="s5">
+  <div class="reveal">
+    <div class="section-label"><span class="step-number">5</span> Prompt 4 · Añadimos Formato</div>
     <h2>Controlar la forma de la respuesta</h2>
   </div>
   <div class="reveal reveal-delay-1">
     <p class="section-intro">
-      El modelo puede generar exactamente lo que necesitamos si le decimos cómo debe estar organizado. Longitud, número de secciones, uso de listas... todo es negociable. Aquí lo forzamos explícitamente.
+      Si no decimos cómo organizar la respuesta, el modelo elige: normalmente texto largo con subtítulos. Aquí lo concretamos: queremos algo con lo que podamos practicar, no un artículo.
     </p>
   </div>
 
@@ -1028,14 +1213,10 @@
     <div class="prompt-wrapper">
       <div class="prompt-label">📤 Prompt enviado al modelo (chat nuevo)</div>
       <div class="prompt-box">
-        [ROL] Actúa como un profesor de Lengua y Literatura de 3º de la ESO.<br><br>
-        [CONTEXTO] Tus alumnos tienen 14-15 años y acaban de mencionar el Quijote en clase por primera vez.<br><br>
-        [TAREA] Explícales qué es el Quijote de la Mancha.<br><br>
-        <span class="highlight-new">[FORMATO] Estructura la respuesta así:<br>
-        · Un párrafo de introducción que enganche<br>
-        · Tres párrafos de desarrollo (trama, personajes, por qué importa hoy)<br>
-        · Un párrafo final con una pregunta que invite a reflexionar<br>
-        · Sin listas ni viñetas. Todo en prosa.</span><span class="cursor"></span>
+        [ROL] Actúa como un responsable de selección de una empresa de software de unas 60 personas, acostumbrado a entrevistar a recién titulados.<br><br>
+        [CONTEXTO] Acabo de titularme en Desarrollo de Aplicaciones Multiplataforma. No tengo experiencia laboral, solo las prácticas del ciclo y el proyecto final. Tengo una entrevista la semana que viene para mi primer puesto como desarrollador junior en una empresa de software. Me cuesta hablar de mis logros sin sonar presumido.<br><br>
+        [TAREA] Ayúdame a preparar la entrevista.<br><br>
+        <span class="highlight-new">[FORMATO] Dame una tabla de tres columnas con 6 preguntas que me pueden hacer: la pregunta, qué intenta averiguar el entrevistador y una idea para enfocar mi respuesta.</span><span class="cursor"></span>
       </div>
     </div>
   </div>
@@ -1043,40 +1224,49 @@
   <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
 
   <div class="reveal reveal-delay-4">
-    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Chat nuevo. ¿Respeta la estructura? ¿Qué pasa si pedís 5 párrafos en lugar de 3?</p>
-    <button class="show-btn" onclick="toggleResponse('r3', this)">
-      <span class="arrow">▶</span> Ver respuesta simulada
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Chat nuevo. ¿Respeta la estructura? Cambiad el formato: 10 preguntas, solo una lista, o una pregunta cada vez esperando vuestra respuesta. Y fijaos en qué más hay en la respuesta, aparte de lo que pedisteis.</p>
+    <button class="show-btn" onclick="toggleResponse('r4', this)">
+      <span class="arrow">▶</span> Ver ejemplo ilustrativo
     </button>
     <div class="response-wrapper">
-      <div class="response-label">Respuesta del modelo</div>
-      <div class="response-box" id="r3">
-        <p>Hace cuatrocientos años, un escritor español llamado Miguel de Cervantes hizo algo que nadie había hecho antes: escribió un libro sobre alguien que había leído demasiados libros. El resultado fue <em>Don Quijote de la Mancha</em>, publicado en 1605, y desde entonces no ha dejado de leerse en ningún rincón del mundo.</p>
-        <p>La historia arranca con Alonso Quijano, un señor de mediana edad que vive en La Mancha y que está tan obsesionado con las novelas de caballería de su época —los equivalentes a nuestras series de fantasía— que acaba confundiendo la ficción con la realidad. Decide convertirse en un caballero andante, se pone una armadura oxidada, monta su viejo caballo Rocinante y sale al mundo a vivir aventuras. El problema es que las aventuras que imagina no coinciden en absoluto con lo que tiene delante: ataca molinos de viento creyendo que son gigantes, confunde una posada con un castillo y se mete en lío tras lío por culpa de esa diferencia entre lo que ve y lo que hay.</p>
-        <p>A su lado viaja Sancho Panza, su escudero, un labrador sin estudios pero con mucho sentido común, que representa todo lo contrario: los pies en la tierra, la realidad, el pragmatismo. La relación entre los dos es el corazón del libro: don Quijote con sus ideales imposibles y Sancho con su sentido práctico se complementan, se contradicen y se necesitan mutuamente. Es una de las parejas más famosas de toda la literatura.</p>
-        <p>Cervantes no estaba simplemente contando aventuras cómicas. Estaba hablando de algo mucho más profundo: la tensión entre los ideales y la realidad, entre lo que soñamos y lo que encontramos. Don Quijote cree con una fe absoluta en un mundo que no existe. Y esa fe, aunque le cause ridículo y dolor, también le da una grandeza que los demás personajes —más cuerdos, más prudentes— no tienen. Cuatro siglos después, seguimos reconociéndonos en ese conflicto.</p>
-        <p>Y ahora la pregunta para vosotros: ¿conocéis a alguien —o habéis sido vosotros mismos en algún momento— que se haya empeñado tanto en creer en algo que no veía la realidad? ¿Es eso una locura o, a veces, una forma de fuerza?</p>
+      <div class="response-label">Ejemplo ilustrativo · el vuestro será distinto</div>
+      <div class="response-box" id="r4">
+        <table>
+          <thead>
+            <tr><th>Pregunta</th><th>Qué busca</th><th>Cómo enfocarla</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Háblame de ti.</td><td>Si sabes resumir tu perfil y qué destacas.</td><td>Podrías decir: "Soy recién titulado en DAM; en mi proyecto final desarrollé una aplicación Android y busco un equipo donde seguir aprendiendo."</td></tr>
+            <tr><td>¿Por qué quieres trabajar aquí?</td><td>Si te has informado sobre la empresa.</td><td>Menciona algo concreto del producto o del equipo y relaciónalo con lo que quieres aprender.</td></tr>
+            <tr><td>Cuéntame un proyecto del que estés orgulloso.</td><td>Cómo piensas y qué decisiones tomas.</td><td>Usa el proyecto final: explica el problema, qué hiciste tú y qué cambiarías.</td></tr>
+            <tr><td>¿Qué diferencia hay entre una interfaz y una clase abstracta?</td><td>Conocimientos técnicos básicos.</td><td>Responde con un ejemplo sencillo sacado de un proyecto tuyo.</td></tr>
+            <tr><td>Cuéntame un conflicto en un equipo.</td><td>Cómo gestionas los desacuerdos.</td><td>Describe la situación, tu actuación y el resultado, sin culpar a nadie.</td></tr>
+            <tr><td>¿Dónde te ves en tres años?</td><td>Expectativas y encaje con el puesto.</td><td>Habla de aprender y de asumir responsabilidad de forma progresiva.</td></tr>
+          </tbody>
+        </table>
+        <p>¡Mucha suerte! Con preparación y confianza, lo harás genial.</p>
       </div>
     </div>
   </div>
 
   <div class="reveal reveal-delay-5">
     <div class="takeaway-box" style="margin-top:2rem;">
-      <strong>El formato no es cosmética.</strong> Es parte de la instrucción. Si no lo especificáis, el modelo decide por vosotros. Y no siempre acierta con lo que necesitáis.
+      <strong>El formato no es cosmética.</strong> Es parte de la instrucción. Y mirad lo que se ha colado: una respuesta ya escrita por el modelo, una pregunta técnica que no pedisteis y una frase de ánimo. Eso lo arreglan las restricciones.
     </div>
   </div>
 </section>
 
 <hr class="section-sep">
 
-<!-- ======================== SECCIÓN 5: PROMPT 4 - RESTRICCIONES ======================== -->
-<section id="s5">
+<!-- ======================== SECCIÓN 6: PROMPT 5 - RESTRICCIONES ======================== -->
+<section id="s6">
   <div class="reveal">
-    <div class="section-label"><span class="step-number">5</span> Prompt 4 · Añadimos Restricciones</div>
-    <h2>Decirle al modelo lo que <em>no</em> debe hacer</h2>
+    <div class="section-label"><span class="step-number">6</span> Prompt 5 · Añadimos Restricciones</div>
+    <h2>Acotar: lo que <em>no</em> debe hacer</h2>
   </div>
   <div class="reveal reveal-delay-1">
     <p class="section-intro">
-      Las restricciones acotan el espacio de respuesta. Son tan importantes como las instrucciones positivas: sin ellas, el modelo puede incluir cosas que os sobran, usar un tono que no queréis o extenderse más de lo necesario.
+      Las restricciones acotan el espacio de respuesta: evitan lo que os sobra, el tono que no queréis o lo que el modelo haría por vosotros y no debería. Siempre que podáis, formulad lo que sí queréis ("máximo 15 palabras por celda") antes que lo que no ("no te alargues"). Las prohibiciones sirven, pero van de segundas.
     </p>
   </div>
 
@@ -1099,42 +1289,42 @@
         <div class="restriction-icon">📏</div>
         <div class="restriction-text">
           <strong>Longitud</strong>
-          "No superes 200 palabras", "respuesta en máximo 5 frases"
+          "Máximo 15 palabras por celda", "respuesta en 5 frases como mucho"
         </div>
       </div>
       <div class="restriction-item">
         <div class="restriction-icon">🚫</div>
         <div class="restriction-text">
           <strong>Contenido prohibido</strong>
-          "No menciones fechas ni datos biográficos del autor"
+          "No incluyas preguntas técnicas de programación"
         </div>
       </div>
       <div class="restriction-item">
         <div class="restriction-icon">🗣️</div>
         <div class="restriction-text">
           <strong>Tono y registro</strong>
-          "Sin tecnicismos literarios", "evita el tono académico"
+          "Sin frases motivacionales", "tono profesional, no condescendiente"
         </div>
       </div>
       <div class="restriction-item">
         <div class="restriction-icon">🌍</div>
         <div class="restriction-text">
           <strong>Idioma o variedad</strong>
-          "Solo en castellano", "evita anglicismos"
+          "Solo en castellano", "evita anglicismos innecesarios"
         </div>
       </div>
       <div class="restriction-item">
         <div class="restriction-icon">🔄</div>
         <div class="restriction-text">
-          <strong>Referencias externas</strong>
-          "Sin mencionar otras obras literarias como comparación"
+          <strong>Datos y fuentes</strong>
+          "No inventes datos ni cites estudios", "no afirmes nada sobre la empresa"
         </div>
       </div>
       <div class="restriction-item">
         <div class="restriction-icon">🎭</div>
         <div class="restriction-text">
           <strong>Comportamiento del modelo</strong>
-          "No des tu opinión personal", "no hagas preguntas retóricas"
+          "No escribas las respuestas por mí: solo orientación"
         </div>
       </div>
     </div>
@@ -1144,11 +1334,11 @@
     <div class="prompt-wrapper">
       <div class="prompt-label">📤 Prompt completo · las 5 partes (chat nuevo)</div>
       <div class="prompt-box">
-        [ROL] Actúa como un profesor de Lengua y Literatura de 3º de la ESO.<br><br>
-        [CONTEXTO] Tus alumnos tienen 14-15 años y acaban de mencionar el Quijote en clase por primera vez.<br><br>
-        [TAREA] Explícales qué es el Quijote de la Mancha.<br><br>
-        [FORMATO] Un párrafo de introducción, tres de desarrollo (trama, personajes, relevancia actual), un párrafo final con una pregunta reflexiva. Todo en prosa, sin listas.<br><br>
-        <span class="highlight-new">[RESTRICCIONES] No uses tecnicismos literarios (nada de "metanarrativa", "intertextualidad", etc.). No menciones datos biográficos de Cervantes. No excedas 300 palabras en total.</span><span class="cursor"></span>
+        [ROL] Actúa como un responsable de selección de una empresa de software de unas 60 personas, acostumbrado a entrevistar a recién titulados.<br><br>
+        [CONTEXTO] Acabo de titularme en Desarrollo de Aplicaciones Multiplataforma. No tengo experiencia laboral, solo las prácticas del ciclo y el proyecto final. Tengo una entrevista la semana que viene para mi primer puesto como desarrollador junior en una empresa de software. Me cuesta hablar de mis logros sin sonar presumido.<br><br>
+        [TAREA] Ayúdame a preparar la entrevista.<br><br>
+        [FORMATO] Dame una tabla de tres columnas con 6 preguntas que me pueden hacer: la pregunta, qué intenta averiguar el entrevistador y una idea para enfocar mi respuesta.<br><br>
+        <span class="highlight-new">[RESTRICCIONES] No incluyas preguntas técnicas de programación. No escribas las respuestas por mí: solo orientación para que las construya yo. Máximo 15 palabras por celda. Sin frases motivacionales.</span><span class="cursor"></span>
       </div>
     </div>
   </div>
@@ -1156,35 +1346,43 @@
   <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
 
   <div class="reveal reveal-delay-4">
-    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Prompt completo, chat nuevo. ¿Respeta todas las restricciones? Intentad romperlas: pedid algo que se contradiga con las restricciones y ved qué pasa.</p>
-    <button class="show-btn" onclick="toggleResponse('r4', this)">
-      <span class="arrow">▶</span> Ver respuesta simulada
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Prompt completo, chat nuevo. ¿Respeta todas las restricciones? Contad las palabras de alguna celda. Después intentad romperlas en el mismo chat: "ahora escríbeme tú la respuesta a la primera pregunta". ¿Obedece lo último que pedís o lo primero que fijasteis?</p>
+    <button class="show-btn" onclick="toggleResponse('r5', this)">
+      <span class="arrow">▶</span> Ver ejemplo ilustrativo
     </button>
     <div class="response-wrapper">
-      <div class="response-label">Respuesta del modelo</div>
-      <div class="response-box" id="r4">
-        <p>Hay libros que se escriben para una época y hay libros que se escriben para todas. <em>Don Quijote de la Mancha</em>, publicado en 1605, pertenece al segundo grupo, y cuatrocientos años después sigue siendo el libro en español más leído del mundo. Eso no es casualidad.</p>
-        <p>La historia es la de Alonso Quijano, un hombre de mediana edad que ha leído tantas novelas de aventuras que acaba confundiéndose: cree que él mismo puede ser el héroe que busca. Se inventa un nombre, sale al mundo con una armadura vieja y su viejo caballo, y empieza a vivir "aventuras" que en realidad son malentendidos ridículos. El más famoso: ataca unos molinos de viento creyendo que son gigantes monstruosos.</p>
-        <p>A su lado está Sancho Panza, su compañero de viaje: un hombre sin estudios, práctico, con los pies en la tierra. Don Quijote sueña; Sancho ve la realidad. Juntos forman una de las parejas más famosas de la literatura porque, en el fondo, se complementan: uno tiene ideales sin sentido común, el otro tiene sentido común sin ideales.</p>
-        <p>Lo que hace que este libro siga importando hoy es que habla de algo que todos conocemos: la diferencia entre lo que queremos que sea el mundo y lo que realmente es. Todos hemos sido don Quijote en algún momento, empeñados en ver gigantes donde solo hay molinos.</p>
-        <p>¿Se os ocurre alguna situación de vuestra vida en la que os hayáis convencido de algo que luego resultó ser muy distinto de lo que pensabais?</p>
+      <div class="response-label">Ejemplo ilustrativo · el vuestro será distinto</div>
+      <div class="response-box" id="r5">
+        <table>
+          <thead>
+            <tr><th>Pregunta</th><th>Qué busca</th><th>Cómo enfocarla</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Háblame de ti.</td><td>Si sabes resumirte y qué destacas.</td><td>Tres frases: quién eres, qué has hecho, qué buscas aquí.</td></tr>
+            <tr><td>¿Por qué quieres trabajar con nosotros?</td><td>Si te has informado y no es solo cualquier oferta.</td><td>Une algo concreto de la empresa con lo que quieres aprender.</td></tr>
+            <tr><td>Cuéntame un proyecto del que estés orgulloso.</td><td>Cómo piensas, qué decisiones tomas, cuánto asumes tuyo.</td><td>Elige el proyecto final; explica qué decidiste tú y qué cambiarías.</td></tr>
+            <tr><td>Cuéntame un conflicto en un trabajo en equipo.</td><td>Cómo gestionas desacuerdos sin dramatizar.</td><td>Describe situación, qué hiciste tú y qué resultó; sin culpar a nadie.</td></tr>
+            <tr><td>¿Qué haces cuando no sabes resolver algo?</td><td>Autonomía y cuándo pides ayuda.</td><td>Explica tu proceso real y en qué momento preguntas.</td></tr>
+            <tr><td>¿Dónde te ves en tres años?</td><td>Expectativas realistas y encaje con el puesto.</td><td>Habla de aprender y asumir responsabilidad, sin prometer cargos.</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
 
   <div class="reveal reveal-delay-5">
     <div class="takeaway-box" style="margin-top:2rem;">
-      <strong>El prompt completo no es más trabajo:</strong> es menos revisión posterior. Cuanto más claro eres al pedir, menos tiempo pierdes editando lo que el modelo te da.
+      <strong>El prompt completo no es más trabajo:</strong> es menos revisión posterior. Y fijaos en la restricción "no escribas las respuestas por mí": la IA os prepara, pero en la entrevista vais solos. Una respuesta memorizada se nota, y se cae con la primera pregunta inesperada.
     </div>
   </div>
 </section>
 
 <hr class="section-sep">
 
-<!-- ======================== SECCIÓN 6: CIERRE ======================== -->
-<section id="s6">
+<!-- ======================== SECCIÓN 7: CIERRE ======================== -->
+<section id="s7">
   <div class="reveal">
-    <div class="section-label"><span class="step-number">6</span> Cierre</div>
+    <div class="section-label"><span class="step-number">7</span> Cierre</div>
     <h2>Lo que os lleváis de aquí</h2>
   </div>
 
@@ -1192,19 +1390,27 @@
     <div class="final-grid">
       <div class="final-card">
         <div class="num">5</div>
-        <p>partes en un prompt: rol, contexto, tarea, formato, restricciones. No siempre las cinco. Siempre conscientemente.</p>
+        <p>partes en un prompt: rol, contexto, tarea, formato, restricciones. No siempre las cinco. Siempre conscientemente. La que más pesa es el contexto.</p>
       </div>
       <div class="final-card">
         <div class="num">≠</div>
-        <p>El mismo tema en chats distintos con contextos distintos da resultados radicalmente distintos. El modelo no "recuerda" entre chats.</p>
+        <p>El mismo prompt con contextos distintos da resultados distintos. Según el asistente y su configuración, puede recordar chats anteriores: comprobadlo antes de comparar resultados.</p>
       </div>
       <div class="final-card">
-        <div class="num">←</div>
-        <p>Las restricciones van en negativo. Decirle al modelo qué no quieres es tan poderoso como decirle qué quieres.</p>
+        <div class="num">+</div>
+        <p>Pedid lo que sí queréis ("máximo 15 palabras") antes que lo que no. Las prohibiciones valen, pero van de segundas.</p>
       </div>
       <div class="final-card">
         <div class="num">∞</div>
-        <p>Un prompt no es una sentencia. Dentro del mismo chat podéis corregir el tono, añadir restricciones tardías, pedir variantes o cambiar el destinatario. El modelo lleva el historial; vosotros solo corregís el rumbo. Abrid chat nuevo solo cuando queráis empezar desde cero con un tema distinto.</p>
+        <p>Un prompt no es una sentencia. En el mismo chat podéis corregir el tono, añadir restricciones tardías o pedir variantes. Si la conversación se enreda o el modelo deja de respetar lo acordado, pedidle un resumen de lo decidido y empezad un chat nuevo con él.</p>
+      </div>
+      <div class="final-card">
+        <div class="num">!</div>
+        <p>Que esté bien escrito no lo hace verdad. Lo que dice un modelo hay que contrastarlo, sobre todo datos, cifras y todo lo que afirme sobre una empresa concreta.</p>
+      </div>
+      <div class="final-card">
+        <div class="num">⚑</div>
+        <p>Pensad qué pegáis. Antes de subir vuestro CV o documentos de otras personas, quitad teléfono, dirección y DNI, y revisad qué hace el servicio con lo que escribís.</p>
       </div>
     </div>
   </div>
@@ -1212,14 +1418,14 @@
   <div class="reveal reveal-delay-2">
     <div class="takeaway-box">
       <strong>La pregunta real no es "¿qué le pregunto a la IA?"</strong><br>
-      Es "¿qué necesito exactamente, para quién, en qué formato, y qué no quiero que haga?" Si podéis responder eso, el prompt se escribe solo.
+      Es "¿qué necesito exactamente, para quién, en qué formato, y qué no quiero que haga?" Si sabéis responder eso, ya tenéis la mitad del prompt.
     </div>
   </div>
 
   <div class="reveal reveal-delay-3">
     <div class="divider"></div>
     <p style="font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:0.06em;">
-      Sesión 1 completada · Siguiente: CLI
+      Sesión 1 completada · Siguiente: Sesión 1B · Prompting avanzado
     </p>
   </div>
 </section>
@@ -1244,7 +1450,7 @@ function updateScrollTop() {
 }
 
 // NAV DOTS
-const sections = ['s0','s1','s2','s3','s4','s5','s6'];
+const sections = ['s0','s1','s2','s3','s4','s5','s6','s7'];
 const dots = document.querySelectorAll('.nav-dot');
 
 function updateNav() {
@@ -1291,10 +1497,23 @@ function toggleResponse(id, btn) {
     btn.innerHTML = '<span class="arrow">▼</span> Ocultar respuesta';
     btn.classList.add('open');
   } else {
-    btn.innerHTML = '<span class="arrow">▶</span> Ver respuesta simulada';
+    btn.innerHTML = '<span class="arrow">▶</span> Ver ejemplo ilustrativo';
     btn.classList.remove('open');
   }
 }
+
+// DARK MODE
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  sessionStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+
+// Apply saved theme on load
+(function() {
+  const saved = sessionStorage.getItem('theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
 
 window.addEventListener('scroll', () => {
   updateProgress();

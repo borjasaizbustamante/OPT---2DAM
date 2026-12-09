@@ -7,10 +7,47 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0E1117;
-    --surface: #161B26;
-    --surface2: #1E2535;
-    --surface3: #252D40;
+    --bg: #F7F4EE;
+    --surface: #EDEAE2;
+    --surface2: #E2DED5;
+    --surface3: #D8D4CA;
+    --ink: #1A1916;
+    --ink2: #4A4843;
+    --ink3: #8A8780;
+    --accent: #2A6EB0;
+    --accent-dim: rgba(42,110,176,0.10);
+    --accent-border: rgba(42,110,176,0.25);
+    --green: #2A6B3A;
+    --green-dim: rgba(42,107,58,0.10);
+    --green-border: rgba(42,107,58,0.25);
+    --amber: #8A6200;
+    --amber-dim: rgba(138,98,0,0.10);
+    --amber-border: rgba(138,98,0,0.25);
+    --purple: #5B3E9E;
+    --purple-dim: rgba(91,62,158,0.10);
+    --purple-border: rgba(91,62,158,0.25);
+    --border: rgba(26,25,22,0.12);
+    --border2: rgba(26,25,22,0.06);
+    --mono: 'DM Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 4px;
+    --radius-lg: 10px;
+    --shadow: 0 2px 8px rgba(26,25,22,0.08);
+
+    --tag-iter-bg: #DAEAF8; --tag-iter-fg: #1A4F80;
+    --tag-few-bg: #D8F0E0; --tag-few-fg: #1A4A28;
+    --tag-cot-bg: #FFF0C0; --tag-cot-fg: #6A4800;
+    --tag-meta-bg: #EDE0FF; --tag-meta-fg: #3D2070;
+    --code-bg: #1A1916;
+    --code-fg: #E8E4DC;
+  }
+
+  [data-theme="dark"] {
+    --bg: #17161A;
+    --surface: #211F26;
+    --surface2: #2A2830;
+    --surface3: #323040;
     --ink: #E8E4DC;
     --ink2: #9BA4B8;
     --ink3: #5A6480;
@@ -28,16 +65,14 @@
     --purple-border: rgba(160,125,232,0.3);
     --border: rgba(232,228,220,0.08);
     --border2: rgba(232,228,220,0.04);
-    --mono: 'DM Mono', monospace;
-    --serif: 'DM Serif Display', serif;
-    --sans: 'DM Sans', sans-serif;
-    --radius: 4px;
-    --radius-lg: 10px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.30);
 
     --tag-iter-bg: #1A3A5F; --tag-iter-fg: #7EC8F5;
     --tag-few-bg: #1A4A30; --tag-few-fg: #7AEAB0;
     --tag-cot-bg: #4A3A10; --tag-cot-fg: #F5D07A;
     --tag-meta-bg: #3A1A4A; --tag-meta-fg: #D07AEA;
+    --code-bg: #0E0D0B;
+    --code-fg: #E8E4DC;
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -50,6 +85,7 @@
     font-size: 16px;
     line-height: 1.7;
     overflow-x: hidden;
+    transition: background 0.3s ease, color 0.3s ease;
   }
 
   #progress-bar {
@@ -66,7 +102,7 @@
     position: fixed;
     top: 0; left: 0; right: 0;
     z-index: 100;
-    background: rgba(14,17,23,0.92);
+    background: rgba(247,244,238,0.92);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
     padding: 0 2rem;
@@ -74,6 +110,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    transition: background 0.3s ease;
+  }
+
+  [data-theme="dark"] nav {
+    background: rgba(23,22,26,0.92);
   }
 
   .nav-brand {
@@ -191,7 +232,7 @@
     width: 22px; height: 22px;
     border-radius: 50%;
     background: var(--accent);
-    color: #0E1117;
+    color: white;
     font-size: 10px;
     font-family: var(--mono);
     font-weight: 500;
@@ -219,9 +260,9 @@
   }
 
   .prompt-box {
-    background: #0A0D13;
+    background: var(--code-bg);
     border: 1px solid var(--border);
-    color: #C8D0E0;
+    color: var(--code-fg);
     border-radius: var(--radius-lg);
     padding: 1.25rem 1.5rem;
     font-family: var(--mono);
@@ -289,7 +330,7 @@
     overflow: hidden;
     transition: max-height 0.7s ease, opacity 0.4s ease;
   }
-  .response-box.open { max-height: 1400px; opacity: 1; }
+  .response-box.open { max-height: 1800px; opacity: 1; }
   .response-box strong { color: var(--green); font-weight: 500; }
   .response-box h4 { font-size: 14px; font-weight: 500; color: var(--green); margin: 1rem 0 0.4rem; }
   .response-box h4:first-child { margin-top: 0; }
@@ -498,7 +539,7 @@
     font-size: 13px;
     color: var(--ink2);
     line-height: 1.6;
-    background: var(--bg);
+    background: var(--surface2);
   }
 
   .fsp-content.target { color: var(--amber); font-family: var(--mono); font-size: 12px; }
@@ -633,6 +674,42 @@
   #scroll-top.visible { opacity: 1; transform: translateY(0); }
   #scroll-top:hover { background: var(--surface3); color: var(--ink); }
 
+  /* DARK MODE SWITCH */
+  .theme-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .theme-switch-track {
+    position: relative;
+    width: 36px; height: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+
+  .theme-switch-track:hover { border-color: var(--ink3); }
+
+  .theme-switch-thumb {
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--ink3);
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+
+  [data-theme="dark"] .theme-switch-thumb {
+    transform: translateX(16px);
+    background: var(--accent);
+  }
+
+  .theme-switch-icon { font-size: 13px; line-height: 1; user-select: none; }
+
   @media (max-width: 600px) {
     section { padding: 90px 1.25rem 60px; }
     .final-grid { grid-template-columns: 1fr; }
@@ -643,7 +720,6 @@
 </style>
 </head>
 <body>
-
 <div id="progress-bar"></div>
 
 <nav>
@@ -652,9 +728,16 @@
     <div class="nav-dot active" data-section="0" title="Intro"></div>
     <div class="nav-dot" data-section="1" title="Iteración"></div>
     <div class="nav-dot" data-section="2" title="Few-shot"></div>
-    <div class="nav-dot" data-section="3" title="Chain of Thought"></div>
+    <div class="nav-dot" data-section="3" title="Razonamiento explícito"></div>
     <div class="nav-dot" data-section="4" title="Meta-prompting"></div>
     <div class="nav-dot" data-section="5" title="Cierre"></div>
+  </div>
+  <div class="theme-switch" title="Cambiar tema" onclick="toggleTheme()">
+    <span class="theme-switch-icon">☀️</span>
+    <div class="theme-switch-track">
+      <div class="theme-switch-thumb"></div>
+    </div>
+    <span class="theme-switch-icon">🌙</span>
   </div>
 </nav>
 
@@ -668,18 +751,22 @@
   </div>
   <div class="reveal reveal-delay-2">
     <p class="hero-intro">
-      Ya sabéis estructurar un prompt con sus cinco partes. Ahora toca entender cómo el modelo <em>razona</em>, cómo aprender con ejemplos, cómo refinar sin empezar de cero, y —el truco más potente— cómo hacer que el modelo se construya sus propias instrucciones.
+      Ya sabéis estructurar un prompt con sus cinco partes. Ahora toca refinar sin empezar de cero, enseñar con ejemplos, pedir al modelo que explique su razonamiento y dejar que os ayude a construir el prompt. Seguimos con el mismo caso: preparar una entrevista de trabajo como recién titulado en DAM.
     </p>
   </div>
   <div class="reveal reveal-delay-3">
     <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-label">Duración</span>
+        <span class="meta-value">90 min</span>
+      </div>
       <div class="meta-item">
         <span class="meta-label">Técnicas</span>
         <span class="meta-value">4 + bonus</span>
       </div>
       <div class="meta-item">
         <span class="meta-label">Nivel</span>
-        <span class="meta-value">Intermedio → avanzado</span>
+        <span class="meta-value">Intermedio</span>
       </div>
       <div class="meta-item">
         <span class="meta-label">Prerrequisito</span>
@@ -699,7 +786,7 @@
   </div>
   <div class="reveal reveal-delay-1">
     <p class="section-intro">
-      El error más común es abrir un chat nuevo cada vez que la respuesta no es perfecta. El modelo recuerda todo el contexto anterior dentro de la misma conversación. Eso es una herramienta, no un problema.
+      Cuando la respuesta no es perfecta no hace falta empezar de cero: el modelo ve toda la conversación y podéis corregir sobre la marcha. Eso es una herramienta. Tiene un límite: en conversaciones largas el modelo puede olvidar o ignorar instrucciones antiguas.
     </p>
   </div>
 
@@ -708,22 +795,22 @@
       <div class="concept-card">
         <div class="concept-card-accent" style="background:var(--accent);"></div>
         <h3 style="color:var(--accent);">Refinamiento de tono</h3>
-        <p>"Bien, pero hazlo más directo. Quita los adjetivos innecesarios."</p>
+        <p>"Bien, pero más directo. Quita los adjetivos innecesarios."</p>
       </div>
       <div class="concept-card">
         <div class="concept-card-accent" style="background:var(--green);"></div>
         <h3 style="color:var(--green);">Añadir restricciones tardías</h3>
-        <p>"Ahora reescribe lo mismo pero sin mencionar fechas y en menos de 150 palabras."</p>
+        <p>"Ahora reescríbelo en menos de 100 palabras y sin mencionar el sector."</p>
       </div>
       <div class="concept-card">
         <div class="concept-card-accent" style="background:var(--amber);"></div>
         <h3 style="color:var(--amber);">Pedir variantes</h3>
-        <p>"Dame tres versiones distintas de ese párrafo inicial, con registros diferentes."</p>
+        <p>"Dame tres versiones de esa frase, con registros distintos."</p>
       </div>
       <div class="concept-card">
         <div class="concept-card-accent" style="background:var(--purple);"></div>
         <h3 style="color:var(--purple);">Cambio de destinatario</h3>
-        <p>"Adapta ahora esa explicación para un claustro de profesores, no para alumnos."</p>
+        <p>"Adáptalo ahora para contárselo a un amigo, no a un entrevistador."</p>
       </div>
     </div>
   </div>
@@ -738,7 +825,7 @@
         </div>
         <div class="chain-content">
           <strong>Prompt inicial</strong>
-          <p>Explica qué es el aprendizaje por proyectos en educación.</p>
+          <p>Aquí está mi respuesta a "Háblame de ti" para una entrevista de desarrollador junior: [pegáis vuestro borrador]. ¿Qué mejorarías?</p>
         </div>
       </div>
       <div class="chain-step">
@@ -748,7 +835,7 @@
         </div>
         <div class="chain-content">
           <strong>Primera corrección de rumbo</strong>
-          <p>Demasiado teórico. Pon un ejemplo concreto con una asignatura de FP.</p>
+          <p>Demasiado genérico. Señálame exactamente qué frases suenan a plantilla.</p>
         </div>
       </div>
       <div class="chain-step">
@@ -758,7 +845,7 @@
         </div>
         <div class="chain-content">
           <strong>Restricción añadida a posteriori</strong>
-          <p>Ahora quita todo lo que suene a jerga pedagógica. Tiene que entenderse sin formación específica.</p>
+          <p>No la reescribas entera: sugiere cambios solo en tres frases. Quiero seguir sonando como yo.</p>
         </div>
       </div>
       <div class="chain-step">
@@ -767,7 +854,7 @@
         </div>
         <div class="chain-content">
           <strong>Petición de variante</strong>
-          <p>Dame una versión más corta (máximo 100 palabras) para usar en una presentación.</p>
+          <p>Ahora, a partir de mi versión final, dame una más corta para decirla en 30 segundos (máximo 80 palabras).</p>
         </div>
       </div>
     </div>
@@ -775,7 +862,7 @@
 
   <div class="reveal reveal-delay-4">
     <div class="takeaway-box">
-      <strong>Regla práctica:</strong> Usad chat nuevo solo cuando queréis empezar desde cero con un tema distinto. Dentro del mismo tema, seguid en el mismo hilo. El modelo lleva el historial; vosotros solo corregís el rumbo.
+      <strong>Regla práctica:</strong> dentro del mismo tema, seguid en el mismo hilo. Si el modelo empieza a ignorar lo acordado o la conversación se ha enredado, pedidle un resumen de lo decidido, copiadlo y empezad un chat nuevo con eso como punto de partida.
     </div>
   </div>
 </section>
@@ -790,7 +877,7 @@
   </div>
   <div class="reveal reveal-delay-1">
     <p class="section-intro">
-      En lugar de describir qué queréis, mostráis al modelo dos o tres ejemplos del resultado que buscáis. El modelo infiere el patrón y lo aplica a vuestra pregunta real. Más fiable que cualquier descripción verbal cuando necesitáis consistencia de estilo.
+      En lugar de describir qué queréis, mostráis al modelo dos o tres ejemplos del resultado que buscáis. El modelo infiere el patrón y lo aplica a vuestro caso. Funciona bien cuando el estilo o el formato exactos son difíciles de describir con palabras.
     </p>
   </div>
 
@@ -799,27 +886,27 @@
     <div class="few-shot-pair">
       <div class="fsp-row">
         <div class="fsp-label" style="color:var(--ink3);">Instrucción</div>
-        <div class="fsp-content">Transforma los siguientes objetivos de aprendizaje al nuevo formato. Aquí tienes ejemplos:</div>
+        <div class="fsp-content">Reescribe cada frase de mi CV para que describa lo que hice, con verbos de acción y sin autoelogios. Usa solo los datos que te doy; si falta alguno, dime cuál. Ejemplos:</div>
       </div>
       <div class="fsp-row">
         <div class="fsp-label" style="color:var(--green);">Ejemplo 1 · entrada</div>
-        <div class="fsp-content">El alumno comprenderá los conceptos básicos de programación orientada a objetos.</div>
+        <div class="fsp-content">«Soy una persona muy trabajadora.» Datos: grupo de 4 personas; proyecto final, una app Android de gestión de gastos; yo hice la pantalla de informes.</div>
       </div>
       <div class="fsp-row">
         <div class="fsp-label" style="color:var(--accent);">Ejemplo 1 · salida</div>
-        <div class="fsp-content">Identificar y aplicar los pilares de la POO (herencia, encapsulación, polimorfismo) en un proyecto propio.</div>
+        <div class="fsp-content">En un equipo de cuatro, desarrollé la pantalla de informes de una aplicación Android de gestión de gastos.</div>
       </div>
       <div class="fsp-row">
         <div class="fsp-label" style="color:var(--green);">Ejemplo 2 · entrada</div>
-        <div class="fsp-content">El alumno conocerá las estructuras de datos más comunes.</div>
+        <div class="fsp-content">«Tengo gran capacidad de aprendizaje.» Datos: aprendí Kotlin durante el ciclo; mi primera app Android la hice en segundo.</div>
       </div>
       <div class="fsp-row">
         <div class="fsp-label" style="color:var(--accent);">Ejemplo 2 · salida</div>
-        <div class="fsp-content">Seleccionar y justificar la estructura de datos adecuada (array, lista, mapa) para resolver un problema de gestión de datos real.</div>
+        <div class="fsp-content">Aprendí Kotlin durante el ciclo y lo apliqué en mi primera aplicación Android, desarrollada en segundo curso.</div>
       </div>
       <div class="fsp-row" style="border-top: 1px solid var(--amber-border);">
         <div class="fsp-label" style="color:var(--amber);">Tu turno</div>
-        <div class="fsp-content target">El alumno sabrá diseñar interfaces de usuario para aplicaciones móviles.</div>
+        <div class="fsp-content target">«Soy un buen comunicador.» Datos: defendí el proyecto final ante el tribunal; expliqué Git a compañeros de primero en una sesión práctica.</div>
       </div>
     </div>
   </div>
@@ -827,36 +914,36 @@
   <div class="pause-badge reveal reveal-delay-3">Pausa · Probadlo vosotros ahora</div>
 
   <div class="reveal reveal-delay-3">
-    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Copiad el prompt anterior tal cual en un chat nuevo. ¿Sigue el modelo el patrón de los ejemplos? Probad a poner un ejemplo que tenga un estilo muy marcado.</p>
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Copiad el prompt anterior tal cual en un chat nuevo. ¿Sigue el modelo el patrón? Después sustituid «Tu turno» por una frase vuestra con datos reales. Y probad dos variantes: una sin datos (¿los inventa?) y otra con ejemplos de estilo muy marcado, muy formal o muy coloquial (¿lo copia?).</p>
     <button class="show-btn" onclick="toggleResponse('r1', this)">
-      <span style="font-size:12px;">▶</span> Ver respuesta simulada
+      <span style="font-size:12px;">▶</span> Ver ejemplo ilustrativo
     </button>
     <div class="response-wrapper">
-      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-label">Ejemplo ilustrativo · el vuestro será distinto</div>
       <div class="response-box" id="r1">
-		<p>Diseñar y prototipar interfaces de usuario para aplicaciones Android siguiendo principios de usabilidad y accesibilidad, evaluando las decisiones de diseño con usuarios reales.</p>
+        <p>Defendí el proyecto final ante el tribunal y expliqué el uso de Git a compañeros de primer curso en una sesión práctica.</p>
       </div>
     </div>
   </div>
 
   <div class="reveal reveal-delay-4">
     <div class="takeaway-box">
-      <strong>Cuándo usar few-shot:</strong> cuando necesitáis que el modelo replique un estilo muy específico, un formato de documento que ya usáis en el centro, o una manera de formular que os ha costado trabajo definir. Los ejemplos son más precisos que las descripciones.
+      <strong>Cuándo usar few-shot:</strong> cuando el estilo o el formato importan y os cuesta describirlos. Dos precauciones. Primera: el modelo copia también lo accidental de los ejemplos (longitud, estructura, palabras); si todos empiezan igual, las respuestas empezarán igual. Segunda: dadle los hechos. Si no los tiene, los inventa, y un CV con logros inventados es un problema vuestro, no del modelo.
     </div>
   </div>
 </section>
 
 <hr class="section-sep">
 
-<!-- ======================== SECCIÓN 3: CHAIN OF THOUGHT ======================== -->
+<!-- ======================== SECCIÓN 3: RAZONAMIENTO EXPLÍCITO ======================== -->
 <section id="s3">
   <div class="reveal">
-    <div class="section-label"><span class="step-number">3</span> Chain of Thought</div>
-    <h2>Pedirle al modelo que <em>razone</em> en voz alta</h2>
+    <div class="section-label"><span class="step-number">3</span> Razonamiento explícito (chain of thought)</div>
+    <h2>Pedirle que <em>razone</em> antes de recomendar</h2>
   </div>
   <div class="reveal reveal-delay-1">
     <p class="section-intro">
-      Los modelos de lenguaje cometen menos errores cuando razonan paso a paso antes de dar una respuesta final. Los modelos más recientes (o1, Gemini Thinking, Claude 4.6+) ya lo hacen internamente sin que se lo pidáis. Pero pedirlo explícitamente sigue siendo útil: obtenéis el razonamiento visible en la respuesta, podéis leerlo, detectar dónde se equivoca el modelo y corregir el rumbo con precisión. Es la diferencia entre una caja negra y un proceso auditable.
+      Pedir al modelo que razone antes de responder suele dar mejores resultados cuando hay que sopesar varios factores. Los modelos con razonamiento integrado ya lo hacen por dentro, y con ellos pedir "paso a paso" muchas veces sobra. Lo que sigue valiendo es pedir un análisis ordenado por factores: lo veis y lo podéis discutir. Ojo: lo que muestra es una justificación plausible, que puede contener errores o no reflejar cómo llegó realmente a la conclusión. Sirve para localizar fallos, no para dar nada por bueno.
     </p>
   </div>
 
@@ -864,26 +951,29 @@
     <div class="concept-grid" style="grid-template-columns:1fr 1fr;">
       <div class="concept-card" style="border-color:rgba(232,68,68,0.2);">
         <div class="concept-card-accent" style="background:#E84444;"></div>
-        <h3 style="color:#E84444;">Sin chain of thought</h3>
-        <p style="font-size:13px;">"¿Cuánto tiempo necesitaría un alumno con nivel bajo para aprender SQL desde cero?" → Respuesta directa, genérica, sin razonar las variables.</p>
+        <h3 style="color:#E84444;">Sin razonamiento explícito</h3>
+        <p style="font-size:13px;">"Tengo dos ofertas, ¿cuál elijo?" → Un veredicto directo. No sabéis qué criterios ha usado ni cuánto pesa cada uno.</p>
       </div>
       <div class="concept-card" style="border-color:var(--green-border);">
         <div class="concept-card-accent" style="background:var(--green);"></div>
-        <h3 style="color:var(--green);">Con chain of thought</h3>
-        <p style="font-size:13px;">Mismo prompt + "Razona primero los factores que influyen antes de dar una estimación" → El modelo explicita variables, luego concluye.</p>
+        <h3 style="color:var(--green);">Con razonamiento explícito</h3>
+        <p style="font-size:13px;">Mismo prompt + "Razona primero los factores y cómo puntúa cada oferta" → Criterios a la vista. Podéis decir: "para mí esto pesa más".</p>
       </div>
     </div>
   </div>
 
   <div class="reveal reveal-delay-3">
-    <div class="prompt-label">📤 Prompt con Chain of Thought</div>
+    <div class="prompt-label">📤 Prompt con razonamiento explícito</div>
     <div class="prompt-box">
-      <span class="hl-blue">[ROL]</span> Eres un coordinador de FP con experiencia en planificación curricular.<br><br>
-      <span class="hl-amber">[TAREA]</span> Necesito saber si es viable incluir una unidad didáctica de introducción a APIs REST en el módulo de PMDM de 2º DAM, dado que ya llevamos 18 semanas de curso y quedan 6.<br><br>
-      <span class="hl-new">[PROCESO]</span> <span class="hl-new">Antes de responder, razona explícitamente:<br>
-      1. Qué conocimientos previos necesita un alumno para abordar APIs REST<br>
-      2. Cuántas sesiones mínimas requeriría una introducción funcional<br>
-      3. Qué habría que sacrificar del temario restante<br>
+      <span class="hl-blue">[ROL]</span> Eres un orientador laboral con experiencia en perfiles junior de desarrollo.<br><br>
+      <span class="hl-blue">[CONTEXTO]</span> Acabo de titularme en DAM. Tengo dos ofertas (datos de ejemplo): <br>
+      A) consultora grande, 24.000 € brutos al año, proyectos que rotan entre clientes, plan de formación, presencial. <br>
+      B) startup de 12 personas, 21.000 € brutos al año, producto propio, más responsabilidad desde el primer día, híbrido.<br><br>
+      <span class="hl-amber">[TAREA]</span> Ayúdame a decidir cuál me conviene. No inventes datos que no te he dado.<br><br>
+      <span class="hl-new">[PROCESO]</span> <span class="hl-new">Antes de recomendar, razona explícitamente:<br>
+      1. Qué factores importan en un primer empleo y qué peso podría darle yo a cada uno<br>
+      2. Cómo puntúa cada oferta en cada factor, usando solo mis datos<br>
+      3. Qué información me falta y debería preguntar antes de decidir<br>
       Después de ese análisis, da tu valoración final.</span><span class="cursor"></span>
     </div>
   </div>
@@ -898,7 +988,7 @@
         </div>
         <div class="chain-content">
           <strong style="color:var(--amber);">Razonamiento paso 1</strong>
-          <div class="thought">Conocimientos previos necesarios: HTTP básico, JSON, manejo de excepciones en red, AsyncTask o Coroutines en Android. Si el grupo ya los tiene, el umbral baja considerablemente...</div>
+          <div class="thought">Factores: aprendizaje y acompañamiento, sueldo, estabilidad, tipo de proyecto, modalidad de trabajo y proyección. Para un primer empleo, aprender con apoyo suele valorarse tanto como el sueldo, pero el peso real lo decides tú...</div>
         </div>
       </div>
       <div class="chain-step">
@@ -908,7 +998,7 @@
         </div>
         <div class="chain-content">
           <strong style="color:var(--amber);">Razonamiento paso 2</strong>
-          <div class="thought">Sesiones mínimas: 2 de teoría + configuración, 2 de práctica guiada con Retrofit o URLConnection, 1 de evaluación. Mínimo viable: 5 sesiones de 50 min...</div>
+          <div class="thought">A: sueldo mayor, formación estructurada, proyectos cambiantes, menos responsabilidad al inicio. B: más responsabilidad y producto propio, sueldo menor, acompañamiento incierto: no sé cuántos desarrolladores con experiencia hay...</div>
         </div>
       </div>
       <div class="chain-step">
@@ -917,7 +1007,7 @@
         </div>
         <div class="chain-content">
           <strong style="color:var(--amber);">Conclusión razonada</strong>
-          <div class="thought">Viable si se sacrifica la unidad de sensores (que tiene menor presencia en el examen de certificación) y se comprime la sesión de publicación en Play Store a una demo...</div>
+          <div class="thought">Sin los datos que faltan no hay una opción claramente mejor. Depende de si priorizas aprender con apoyo (A) o asumir responsabilidad y trabajar en un producto (B)...</div>
         </div>
       </div>
     </div>
@@ -926,26 +1016,26 @@
   <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
 
   <div class="reveal reveal-delay-4">
-    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Adaptad el prompt a vuestro contexto real: una decisión curricular que tengáis pendiente. ¿El razonamiento del modelo os aporta algo que no habíais considerado?</p>
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Sustituid los datos por una decisión vuestra, real o inventada. Cuando respondan, comprobad tres cosas: ¿usa vuestros datos o se ha inventado alguno? ¿Aparece algún factor en el que no habíais pensado? ¿Os convence el peso que da a cada uno, o le diríais que cambie alguno?</p>
     <button class="show-btn" onclick="toggleResponse('r3', this)">
-      <span style="font-size:12px;">▶</span> Ver respuesta simulada completa
+      <span style="font-size:12px;">▶</span> Ver ejemplo ilustrativo
     </button>
     <div class="response-wrapper">
-      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-label">Ejemplo ilustrativo · el vuestro será distinto</div>
       <div class="response-box" id="r3">
         <h4>Análisis previo</h4>
-        <p><strong>Conocimientos previos necesarios:</strong> Para abordar APIs REST con sentido, los alumnos necesitan tener claro el modelo cliente-servidor, el protocolo HTTP (métodos GET/POST/PUT/DELETE, códigos de respuesta), el formato JSON y cómo parsearlo, y alguna forma de ejecutar código asíncrono en Android (Coroutines o al menos AsyncTask). Si esos bloques están cubiertos, el salto no es grande.</p>
-        <p><strong>Sesiones mínimas para una introducción funcional:</strong> Con 6 semanas y asumiendo 3 sesiones semanales, tenéis 18 sesiones disponibles. Una introducción a APIs REST que sea realmente funcional (no solo teoría) necesita como mínimo: 2 sesiones de conceptos + Postman, 3 sesiones de implementación con Retrofit, 2 sesiones de práctica autónoma con una API pública, 1 sesión de evaluación. Total: 8 sesiones. Os sobran 10 para el resto del temario.</p>
-        <p><strong>Qué sacrificar:</strong> Si el temario restante incluye sensores, publicación en Play Store y testing, lo más prescindible sin afectar competencias clave es la parte de publicación (puede hacerse como demo en 30 minutos) y reducir sensores a los más usados (acelerómetro y GPS, el resto como lectura opcional).</p>
+        <p><strong>Factores:</strong> aprendizaje y acompañamiento, sueldo, estabilidad, tipo de proyecto, modalidad de trabajo y proyección. En un primer empleo, aprender con apoyo suele valorarse tanto como el sueldo. Tú decides el peso final.</p>
+        <p><strong>Puntuación con tus datos:</strong> A gana en sueldo (3.000 € más al año) y en formación estructurada. B gana en responsabilidad y en trabajar sobre un producto propio, y ofrece modalidad híbrida. En estabilidad, proyección y acompañamiento no tengo datos suficientes para puntuar.</p>
+        <p><strong>Lo que falta y deberías preguntar:</strong> en B, cuántos desarrolladores con experiencia hay y quién te acompañaría; en ambas, tipo y duración del contrato; en A, si el plan de formación es real y cómo se asignan los cambios de proyecto; y las condiciones exactas de teletrabajo.</p>
         <h4>Valoración final</h4>
-        <p>Es viable. Las APIs REST tienen mucho más peso en el mercado laboral actual que los sensores avanzados, y 8 sesiones son suficientes para que los alumnos salgan con algo funcional. La clave es usar una API pública bien documentada (OpenWeatherMap, JSONPlaceholder) para no perder tiempo en problemas de autenticación.</p>
+        <p>Con lo que sé, ninguna oferta domina a la otra. Si priorizas aprender con apoyo y un sueldo mayor, A encaja mejor. Si priorizas responsabilidad y producto propio, B, siempre que confirmes que habrá alguien con experiencia que te guíe. Yo preguntaría primero lo que falta.</p>
       </div>
     </div>
   </div>
 
   <div class="reveal reveal-delay-5">
     <div class="takeaway-box">
-      <strong>Chain of Thought no es solo para preguntas técnicas.</strong> Funciona igual de bien para dilemas pedagógicos, evaluación de decisiones curriculares, diseño de rúbricas o análisis de situaciones de aula complejas. Pedid el razonamiento siempre que la respuesta directa os parezca demasiado simple para el problema.
+      <strong>Sirve para cualquier decisión con varios factores, no solo técnicos.</strong> Y lo útil es leer el razonamiento: comprobad que parte de vuestros datos, que no inventa otros y que la conclusión se sigue de lo que ha escrito. La decisión es vuestra.
     </div>
   </div>
 </section>
@@ -959,7 +1049,7 @@
       <div class="bonus-icon">✦</div>
       <div>
         <h3>Bonus track</h3>
-        <p>Una extensión natural de todo lo anterior: en lugar de escribir el prompt vosotros, dejáis que el modelo lo construya.</p>
+        <p>Una extensión natural de todo lo anterior: en lugar de escribir el prompt vosotros, dejáis que el modelo os ayude a construirlo.</p>
       </div>
     </div>
     <div class="section-label"><span class="step-number" style="background:var(--purple);">4</span> Meta-prompting</div>
@@ -967,14 +1057,14 @@
   </div>
   <div class="reveal reveal-delay-1">
     <p class="section-intro">
-      El meta-prompting invierte la dinámica habitual: en lugar de vosotros escribir un prompt detallado, le pedís al modelo que genere el prompt óptimo para vuestra necesidad. O que critique el prompt que ya tenéis. O que diseñe la estructura de conversación completa para una tarea compleja.
+      El meta-prompting invierte la dinámica habitual: en lugar de escribir vosotros un prompt detallado, le pedís al modelo que genere el prompt para vuestra necesidad. O que critique el que ya tenéis. O que diseñe la secuencia completa de una tarea compleja.
     </p>
   </div>
 
   <div class="reveal reveal-delay-2">
     <div class="meta-flow">
       <div class="meta-box">
-        <span class="icon">🧑‍🏫</span>
+        <span class="icon">🧑‍💻</span>
         <h4>Vosotros</h4>
         <p>Describís el objetivo en lenguaje natural, sin preocuparos por la estructura</p>
       </div>
@@ -982,7 +1072,7 @@
       <div class="meta-box" style="border-color:var(--purple-border);background:var(--purple-dim);">
         <span class="icon">🤖</span>
         <h4 style="color:var(--purple);">El modelo</h4>
-        <p>Genera el prompt estructurado, con todas sus partes, listo para usar</p>
+        <p>Pregunta lo que le falta y genera el prompt estructurado, para que lo reviséis</p>
       </div>
     </div>
   </div>
@@ -993,8 +1083,8 @@
     <div class="prompt-wrapper" style="margin-bottom:1.5rem;">
       <div class="prompt-label" style="color:var(--purple);">Modo 1 · Generar el prompt desde cero</div>
       <div class="prompt-box">
-        <span class="hl-purple">Necesito un prompt para que un LLM me ayude a diseñar una rúbrica de evaluación para un proyecto de programación Android en 2º DAM. Los alumnos tienen nivel heterogéneo y quiero que la rúbrica distinga claramente entre quien resuelve el problema funcional y quien además aplica buenas prácticas.<br><br>
-        Genera el prompt completo que debería usar, con rol, contexto, tarea, formato y restricciones bien definidos.</span><span class="cursor"></span>
+        <span class="hl-purple">Necesito un prompt para que una IA me haga de entrevistador en una simulación de entrevista de trabajo para mi primer puesto de desarrollador junior. Acabo de titularme en DAM y me bloqueo cuando me hacen preguntas inesperadas.<br><br>
+        Genera el prompt completo que debería usar, con rol, contexto, tarea, formato y restricciones. Antes de escribirlo, pregúntame lo que necesites saber y no te haya dicho: no rellenes huecos con suposiciones.</span><span class="cursor"></span>
       </div>
     </div>
 
@@ -1002,7 +1092,7 @@
       <div class="prompt-label" style="color:var(--purple);">Modo 2 · Criticar y mejorar un prompt existente</div>
       <div class="prompt-box">
         <span class="hl-purple">Aquí tienes un prompt que he escrito:<br><br>
-        "Hazme una actividad sobre bases de datos para mis alumnos de DAM."<br><br>
+        "Prepárame para una entrevista de trabajo de informática."<br><br>
         Analiza sus debilidades e identifica qué información falta para que el resultado sea útil. Luego reescríbelo mejorado.</span><span class="cursor"></span>
       </div>
     </div>
@@ -1010,8 +1100,8 @@
     <div class="prompt-wrapper">
       <div class="prompt-label" style="color:var(--purple);">Modo 3 · Diseñar una conversación completa</div>
       <div class="prompt-box">
-        <span class="hl-purple">Quiero usar un LLM para preparar el material de una unidad didáctica sobre RecyclerView en Android. La unidad tiene que incluir explicación teórica, ejercicio guiado, ejercicio autónomo y criterios de evaluación.<br><br>
-        Diseña la secuencia de prompts que debería lanzar, en orden, para obtener cada parte. Indícame qué información necesito tener preparada antes de empezar.</span><span class="cursor"></span>
+        <span class="hl-purple">Quiero preparar una entrevista durante la semana previa: ordenar mis historias, ensayar y repasar fallos. Diseña la secuencia de prompts que debería lanzar, en orden.<br><br>
+        Indícame qué información necesito tener preparada antes de empezar. Lo que haya que saber de la empresa lo buscaré yo en su web y te lo pegaré: no lo des por supuesto.</span><span class="cursor"></span>
       </div>
     </div>
   </div>
@@ -1019,27 +1109,29 @@
   <div class="pause-badge reveal reveal-delay-4">Pausa · Probadlo vosotros ahora</div>
 
   <div class="reveal reveal-delay-4">
-    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Elegid el modo que más os resuene. Describid una necesidad real de vuestro módulo y dejad que el modelo construya el prompt. Luego usad ese prompt generado.</p>
+    <p style="font-size:14px;color:var(--ink2);margin-bottom:1rem;">Elegid el modo que más os resuene y adaptadlo a una necesidad real vuestra. Responded a las preguntas del modelo y usad después el prompt generado en un chat nuevo. Antes de lanzarlo, comprobad que todo lo que contiene lo habéis dicho vosotros.</p>
     <button class="show-btn" onclick="toggleResponse('r4', this)">
-      <span style="font-size:12px;">▶</span> Ver respuesta simulada (Modo 1)
+      <span style="font-size:12px;">▶</span> Ver ejemplo ilustrativo (Modo 1)
     </button>
     <div class="response-wrapper">
-      <div class="response-label">Respuesta del modelo</div>
+      <div class="response-label">Ejemplo ilustrativo · el vuestro será distinto</div>
       <div class="response-box" id="r4" style="background:var(--purple-dim);border-color:var(--purple-border);">
-        <h4 style="color:var(--purple);">Prompt generado por el modelo</h4>
-        <p><strong style="color:var(--purple);">[ROL]</strong> Actúa como un evaluador experto en formación profesional de desarrollo de software, con experiencia en diseño de rúbricas para proyectos técnicos de nivel DAM.</p>
-        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[CONTEXTO]</strong> El grupo es de 2º DAM, con nivel muy heterogéneo: algunos alumnos resuelven los problemas funcionales sin dificultad, otros llegan justo. La asignatura es Programación Multimedia y Dispositivos Móviles (PMDM). El proyecto evalúa el desarrollo de una aplicación Android con RecyclerView, Room y navegación entre fragmentos.</p>
-        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[TAREA]</strong> Diseña una rúbrica de evaluación con 5 criterios. Cada criterio debe tener 4 niveles de desempeño (No alcanzado, Básico, Competente, Excelente) con descriptores concretos y observables, no vagos. Los criterios deben distinguir claramente entre quien entrega algo que funciona y quien además aplica arquitectura limpia, manejo de errores y buenas prácticas de código.</p>
-        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[FORMATO]</strong> Tabla con criterios en filas y niveles en columnas. Incluye la ponderación de cada criterio sobre 100. Añade una nota final con instrucciones breves para el evaluador.</p>
-        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[RESTRICCIONES]</strong> Sin tecnicismos pedagógicos. Los descriptores deben poder leerse en 10 segundos por criterio. No uses expresiones ambiguas como "demuestra comprensión" o "conoce los conceptos": todo debe ser observable directamente en el código o en la entrega.</p>
-        <p style="margin-top:1rem;font-size:13px;color:var(--ink2);">— El modelo ha construido un prompt completo, con las cinco partes, adaptado exactamente a vuestra situación. Ahora solo tenéis que lanzarlo.</p>
+        <h4 style="color:var(--purple);">Preguntas previas del modelo</h4>
+        <p>¿Qué tipo de empresa es y de qué tamaño? ¿Qué preguntas inesperadas te bloquean más? ¿Quieres comentarios tras cada respuesta o solo al final? ¿Cuánto debe durar la simulación?</p>
+        <h4 style="color:var(--purple);">Prompt generado (tras contestar: empresa de software de unas 60 personas, preguntas sobre conflictos y sobre lo que no sabes, comentarios tras cada respuesta, 20 minutos)</h4>
+        <p><strong style="color:var(--purple);">[ROL]</strong> Actúa como un responsable de selección de una empresa de software de unas 60 personas, acostumbrado a entrevistar a recién titulados de FP.</p>
+        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[CONTEXTO]</strong> Soy recién titulado en DAM, sin experiencia laboral más allá de las prácticas y el proyecto final. Opto a mi primer puesto como desarrollador junior. Me bloqueo ante preguntas inesperadas.</p>
+        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[TAREA]</strong> Hazme una simulación de entrevista de unos 20 minutos. Una pregunta cada vez; espera mi respuesta antes de continuar. Incluye varias preguntas inesperadas, sobre conflictos en equipos y sobre cosas que no sé hacer.</p>
+        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[FORMATO]</strong> Tras cada respuesta mía, dos líneas: qué ha funcionado y qué mejorarías. Al terminar, un resumen con tres puntos fuertes y tres a trabajar.</p>
+        <p style="margin-top:0.75rem;"><strong style="color:var(--purple);">[RESTRICCIONES]</strong> Sin preguntas técnicas de programación. No me des las respuestas ni escribas por mí. No inventes datos sobre la empresa. Tono profesional, sin condescendencia.</p>
+        <p style="margin-top:1rem;font-size:13px;color:var(--ink2);">— Fijaos en que el tamaño de la empresa, la duración y el tipo de preguntas salen de vuestras respuestas. Si el modelo los hubiera puesto por su cuenta, tocaría corregirlos antes de lanzar el prompt.</p>
       </div>
     </div>
   </div>
 
   <div class="reveal reveal-delay-5">
     <div class="takeaway-box" style="border-left-color:var(--purple);background:var(--purple-dim);border-color:var(--purple-border);">
-      <strong style="color:var(--purple);">Por qué vale la pena:</strong> os libera del cuello de botella de saber formular bien desde el principio. Describís el problema en vuestro lenguaje, el modelo lo traduce a instrucciones estructuradas, y vosotros evaluáis si el resultado tiene sentido. Especialmente útil cuando no sabéis por dónde empezar o cuando necesitáis un flujo complejo con todas las partes.
+      <strong style="color:var(--purple);">Por qué vale la pena:</strong> os quita el bloqueo de no saber cómo empezar. Describís el problema con vuestras palabras y el modelo lo convierte en instrucciones. El riesgo es que rellene huecos con suposiciones que no son vuestras. Por eso conviene pedirle que pregunte antes de escribir, y revisar el resultado antes de usarlo.
     </div>
   </div>
 </section>
@@ -1057,26 +1149,32 @@
     <div class="final-grid">
       <div class="final-card">
         <span class="tag tag-pill tag-iter">Iteración</span>
-        <p>Misma conversación, correcciones incrementales. No empecéis de cero salvo que cambies el tema completamente.</p>
+        <p>Misma conversación, correcciones incrementales. Si se enreda o el modelo olvida lo acordado, resumid y empezad un chat nuevo.</p>
       </div>
       <div class="final-card">
         <span class="tag tag-pill tag-few">Few-shot</span>
-        <p>Dos o tres ejemplos del resultado que buscáis. Más preciso que cualquier descripción cuando necesitáis consistencia de estilo.</p>
+        <p>Dos o tres ejemplos del resultado que buscáis. Útil para fijar estilo y formato. Vigilad que no copie lo accidental y dadle siempre los hechos.</p>
       </div>
       <div class="final-card">
-        <span class="tag tag-pill tag-cot">Chain of Thought</span>
-        <p>Pedid el razonamiento explícito antes de la respuesta. Menos errores, más transparencia, más fácil de detectar cuándo el modelo se equivoca.</p>
+        <span class="tag tag-pill tag-cot">Razonamiento explícito</span>
+        <p>Pedid el análisis por factores antes de la conclusión. Os permite discutirlo y detectar errores, pero el razonamiento mostrado también puede fallar: comprobadlo.</p>
       </div>
       <div class="final-card">
         <span class="tag tag-pill tag-meta">Meta-prompting</span>
-        <p>Describid el objetivo, dejad que el modelo construya el prompt. Ideal cuando no sabéis por dónde empezar o cuando necesitáis un flujo complejo.</p>
+        <p>Describid el objetivo, que el modelo pregunte lo que falta y construya el prompt. Revisad que solo contenga lo que habéis dicho vosotros.</p>
       </div>
     </div>
   </div>
 
   <div class="reveal reveal-delay-2">
     <div class="takeaway-box">
-      <strong>La combinación ganadora para docentes:</strong> meta-prompting para diseñar el prompt inicial → few-shot para fijar el estilo → chain of thought para decisiones complejas → iteración para afinar. No hace falta usar las cuatro siempre. Hace falta saber cuál toca.
+      <strong>Una combinación posible:</strong> meta-prompting para el prompt inicial → few-shot para fijar el estilo → razonamiento explícito para decisiones con varios factores → iteración para afinar. No hace falta usar las cuatro siempre. Hace falta saber cuál toca.
+    </div>
+  </div>
+
+  <div class="reveal reveal-delay-3">
+    <div class="takeaway-box" style="border-left-color:var(--amber);background:var(--amber-dim);border-color:var(--amber-border);">
+      <strong style="color:var(--amber);">Para la entrevista real:</strong> la IA os prepara y os critica, pero en la sala vais solos. Usadla para ensayar y detectar fallos, no para que escriba lo que vais a decir. Lo memorizado se nota y se cae con la primera pregunta que no esperabais.
     </div>
   </div>
 
@@ -1091,6 +1189,17 @@
 <button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Volver arriba">↑</button>
 
 <script>
+// DARK MODE
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  sessionStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+(function() {
+  const saved = sessionStorage.getItem('theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+
 const progressBar = document.getElementById('progress-bar');
 function updateProgress() {
   const pct = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
@@ -1136,7 +1245,7 @@ function toggleResponse(id, btn) {
   box.classList.toggle('open');
   btn.innerHTML = opening
     ? '<span style="font-size:12px;">▼</span> Ocultar respuesta'
-    : '<span style="font-size:12px;">▶</span> Ver respuesta simulada';
+    : '<span style="font-size:12px;">▶</span> Ver ejemplo ilustrativo';
 }
 
 window.addEventListener('scroll', () => { updateProgress(); updateNav(); updateScrollTop(); }, { passive: true });

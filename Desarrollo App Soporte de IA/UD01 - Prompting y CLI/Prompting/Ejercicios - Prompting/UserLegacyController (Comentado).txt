@@ -1,0 +1,90 @@
+package com.educacion.legacy.controller;
+
+import java.sql.*;
+import java.util.*;
+
+public class UserLegacyController {
+
+    // ANTIPATRÓN: Configuración de conexión hardcodeada directamente en el controlador
+    private static final String DB_URL = "jdbc:mysql://localhost:3306/empresa_db";
+    private static final String DB_USER = "root";
+    private static final String DB_PASS = "123456";
+
+    public Map<String, Object> procesarPagoUsuario(String email, String planType, double monto) {
+        Map<String, Object> respuesta = new HashMap<>();
+        Connection conn = null;
+
+        try {
+            conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Statement stmt = conn.createStatement();
+
+            // 1. VULNERABILIDAD: Inyección SQL directa por concatenación de Strings
+            String queryUsuario = "SELECT * FROM usuarios WHERE email = '" + email + "' AND activo = 1";
+            ResultSet rs = stmt.executeQuery(queryUsuario);
+
+            // ANTIPATRÓN: Ausencia de DTO. Se expone la entidad directa/tabla de BD como un Map genérico
+            if (rs.next()) {
+                int usuarioId = rs.getInt("id");
+                String rol = rs.getString("rol");
+                double saldoActual = rs.getDouble("saldo");
+
+                // 2. ANTIPATRÓN: Lógica de negocio intrincada en el acceso a datos / controlador
+                double descuento = 0.0;
+                if ("PREMIUM".equalsIgnoreCase(planType)) {
+                    descuento = 0.20; // 20% de descuento
+                } else if ("VIP".equalsIgnoreCase(planType)) {
+                    if ("ADMIN".equals(rol)) {
+                        descuento = 0.50; // 50% para admins
+                    } else {
+                        descuento = 0.30;
+                    }
+                }
+
+                double montoFinal = monto - (monto * descuento);
+
+                // Verificación de reglas de negocio sobre la BD
+                if (saldoActual < montoFinal) {
+                    respuesta.put("status", "ERROR");
+                    respuesta.put("message", "Saldo insuficiente en la cuenta");
+                    return respuesta;
+                }
+
+                // Cálculo de impuestos (Lógica de negocio)
+                double nuevoSaldo = saldoActual - montoFinal;
+                double impuestoCalculado = montoFinal * 0.21;
+
+                // 3. VULNERABILIDAD: Segunda inyección SQL en la sentencia UPDATE
+                String updateQuery = "UPDATE usuarios SET saldo = " + nuevoSaldo + " WHERE id = " + usuarioId;
+                stmt.executeUpdate(updateQuery);
+
+                // Inserción directa de historial (Inyección SQL adicional)
+                String insertHistorial = "INSERT INTO pagos (usuario_id, monto, impuesto, fecha) VALUES (" 
+                                        + usuarioId + ", " + montoFinal + ", " + impuestoCalculado + ", NOW())";
+                stmt.executeUpdate(insertHistorial);
+
+                // Construcción de respuesta plana
+                respuesta.put("status", "OK");
+                respuesta.put("mensaje", "Pago procesado correctamente");
+                respuesta.put("montoCobrado", montoFinal);
+                respuesta.put("nuevoSaldo", nuevoSaldo);
+                
+            } else {
+                respuesta.put("status", "ERROR");
+                respuesta.put("message", "Usuario no encontrado o inactivo");
+            }
+
+            rs.close();
+            stmt.close();
+            conn.close();
+
+        } catch (Exception e) {
+            // 4. ANTIPATRÓN: Manejo de excepciones plano y captura genérica (Exception)
+            // No hay @ControllerAdvice, se devuelven los detalles del sistema/stacktrace al cliente
+            e.printStackTrace();
+            respuesta.put("status", "FATAL_ERROR");
+            respuesta.put("errorDetalle", e.getMessage());
+        }
+
+        return respuesta;
+    }
+}
